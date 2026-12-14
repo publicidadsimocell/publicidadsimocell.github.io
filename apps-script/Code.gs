@@ -9,7 +9,7 @@ var CONFIG = {
   SHEET: 'Campañas',
   EMAIL: 'wearemignite@gmail.com',
   ASUNTO: 'Solicitud de campaña Simo Cell',
-  CODIGO: 'SIMOCELL'          // Código de acceso que se escribe en la página
+  CODIGO: '1122'          // Código de acceso que se escribe en la página
 };
 
 var COLS = ['id', 'semana', 'estado', 'solicitante', 'producto_principal', 'precio_principal',
@@ -57,7 +57,7 @@ function leer_() {
     var datos = {};
     try { datos = JSON.parse(r[19] || '{}'); } catch (e) {}
     datos.id = r[0];
-    datos.semana = r[1] instanceof Date ? Utilities.formatDate(r[1], 'America/Santo_Domingo', 'yyyy-MM-dd') : String(r[1]);
+    datos.semana = datos.semana ? datos.semana : r[1] && r[1].getTime ? Utilities.formatDate(r[1], 'America/Santo_Domingo', 'yyyy-MM-dd') : String(r[1]);
     datos.estado = r[2];
     datos.creado = r[17] instanceof Date ? r[17].toISOString() : r[17];
     datos.actualizado = r[18] instanceof Date ? r[18].toISOString() : r[18];
