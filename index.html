@@ -58,7 +58,8 @@ nav.links a:hover{color:var(--ink);background:var(--card)}
 .wm small{color:var(--mute);display:block;font-size:11.5px}
 #whoCode{color:var(--mute);font-size:13px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px}
 .who span.av{width:26px;height:26px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700}
-@media (max-width:900px){nav.links{display:none}.live .t{display:none}}
+@media (max-width:900px){.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;row-gap:6px}.whowrap{margin-left:auto}nav.links{order:9;width:100%;margin:0 -6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}nav.links::-webkit-scrollbar{display:none}nav.links a{white-space:nowrap}.live .t{display:none}}
+@media (max-width:480px){.live{display:none}.who .mono{display:none}}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;border-radius:999px;padding:14px 22px;font-weight:600;background:var(--ink);color:#07080c;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s;text-decoration:none;will-change:transform}
@@ -329,6 +330,43 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .dtab .lk{font-size:11px;color:var(--dim);font-weight:500}
 .dtab.ping{animation:ping 1.2s 2}
 @keyframes ping{50%{box-shadow:0 0 0 6px rgba(61,91,255,.35)}}
+.cstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.cstrip::-webkit-scrollbar{display:none}
+.cstrip button{flex:1 0 150px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit;transition:.2s}
+.cstrip button:hover{border-color:var(--line2)}
+.cstrip button.on{border-color:var(--blue);background:rgba(61,91,255,.1)}
+.cstrip .a{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.cstrip .b{font-family:var(--display);font-weight:600;font-size:15px;margin:2px 0 7px}
+.cstrip .p{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.cstrip .p i{display:block;height:100%;background:var(--st-com);transition:width .4s}
+.cstrip .c{font-size:11.5px;color:var(--dim);margin-top:5px}
+.cboard{border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);margin-bottom:16px;overflow:hidden}
+.cbh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cbh h4{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cbh .sub{color:var(--mute);font-size:13px;margin-top:3px}
+.cbh .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cbh .prog{width:160px;margin:6px 0 0}
+.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.cpz{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:210px;position:relative;transition:opacity .25s}
+.cpz:last-child{border-right:0}
+.cpz.today{background:linear-gradient(180deg,rgba(61,91,255,.12),transparent 70%)}
+.cpz.today::before{content:'HOY';position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--blue2)}
+.cpz.dim{opacity:.28}
+.cpz .dh{display:flex;align-items:baseline;gap:8px}.cpz .dh b{font-family:var(--display);font-size:18px}.cpz .dh span{font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.cpz .et{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2)}
+.cpz h5{font-size:14.5px;font-weight:600;line-height:1.3;cursor:pointer}
+.cpz h5:hover{text-decoration:underline;text-underline-offset:3px}
+.cpz .fm{font-size:12.5px;color:var(--mute);line-height:1.35}
+.cpz .ad{font-size:11.5px;color:#ffcf7a}
+.cpz .st{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12px;font-family:inherit;border:1px solid var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);cursor:pointer;transition:transform .15s}
+.cpz .st:active{transform:scale(.95)}
+.cpz .st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.cpz .st.saving{opacity:.6}
+.cempty{border:1px dashed var(--line2);border-radius:var(--r);padding:34px 22px;text-align:center;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:12px}
+.cempty b{color:var(--ink);font-family:var(--display);font-size:19px}
+.cpend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#contenidos .monthnav{flex-wrap:wrap}#contenidos .monthnav h3{text-transform:none}
+@media (max-width:600px){#contenidos .monthnav h3{min-width:0!important;font-size:21px;flex:1}#cHoy{order:5}}
+@media (max-width:900px){.cgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.cpz{scroll-snap-align:start}.cbh .prog{width:100%}}
 .cont-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .cont-head h4{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.01em}
 .cont-head p{color:var(--mute);font-size:13.5px}
@@ -443,6 +481,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <div class="live mono"><i></i><span class="t">En vivo · Santiago</span>&nbsp;<span id="clock">--:--:--</span></div>
     <nav class="links mono">
       <a href="#calendario">Calendario</a>
+      <a href="#contenidos">Contenidos</a>
       <a href="#solicitar">Solicitar</a>
       <a href="#calculadora">Calculadora</a>
       <a href="#como">Cómo funciona</a>
@@ -491,10 +530,30 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <div class="legend" id="legend"></div>
   </section>
 
-  <!-- 02 SOLICITAR -->
-  <section class="blk wrap reveal" id="solicitar">
+  <!-- 02 CONTENIDOS -->
+  <section class="blk wrap reveal" id="contenidos">
     <div class="sh">
       <span class="num">02</span>
+      <h2>Calendario de <em>contenidos</em></h2>
+      <p>Todas las piezas de las campañas aprobadas, día por día. Toca el estado de una pieza para avanzarlo; se guarda al momento.</p>
+    </div>
+    <div class="calbar">
+      <div class="monthnav">
+        <button class="iconbtn" id="cPrev" aria-label="Semana anterior">←</button>
+        <h3 id="cWeek" style="min-width:240px">—</h3>
+        <button class="iconbtn" id="cNext" aria-label="Semana siguiente">→</button>
+        <button class="chip" id="cHoy">Esta semana</button>
+      </div>
+      <div class="chips" id="cFil"></div>
+    </div>
+    <div class="cstrip" id="cStrip"></div>
+    <div id="cBoard"></div>
+  </section>
+
+  <!-- 03 SOLICITAR -->
+  <section class="blk wrap reveal" id="solicitar">
+    <div class="sh">
+      <span class="num">03</span>
       <h2>Solicitar <em>campañas</em></h2>
       <p>Una campaña por semana, con un producto principal. El secundario es opcional. Puedes pedir varias semanas a la vez.</p>
     </div>
@@ -522,7 +581,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
   <!-- 03 CALCULADORA -->
   <section class="blk wrap reveal" id="calculadora">
     <div class="sh">
-      <span class="num">03</span>
+      <span class="num">04</span>
       <h2>Calculadora de <em>inversión</em></h2>
       <p>Prueba presupuestos en dólares antes de enviarlos y mira su equivalente en pesos.</p>
     </div>
@@ -532,7 +591,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
   <!-- 04 CÓMO FUNCIONA -->
   <section class="blk wrap reveal" id="como">
     <div class="sh">
-      <span class="num">04</span>
+      <span class="num">05</span>
       <h2>Cómo <em>funciona</em></h2>
       <p>Una campaña comercial por semana, con un objetivo: captar clientes nuevos.</p>
     </div>
@@ -1235,6 +1294,69 @@ $('#dBody').addEventListener('click', e => {
   }
 });
 
+/* ================= SECCIÓN CALENDARIO DE CONTENIDOS ================= */
+let cW = iso(monday(new Date())), cFiltro = 'Todas';
+const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + plan(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt}: ${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + ((c.contenido || {})[d.i] || 'Pendiente')).join('\n\n');
+function pintarContenidos() {
+  const nowW = iso(monday(new Date())), d0 = parse(cW), d4 = addDays(d0, 4);
+  $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d4.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d4.getDate() + ' ' + MESES[d4.getMonth()].slice(0, 3) + ' ' + d4.getFullYear();
+  const aprob = w => CAMPS.filter(c => c.semana === w && conContenido(c));
+  const camps = aprob(cW);
+  const cuenta = k => camps.reduce((n, c) => n + [0, 1, 2, 3, 4].filter(i => k === 'Todas' || ((c.contenido || {})[i] || 'Pendiente') === k).length, 0);
+  $('#cFil').innerHTML = ['Todas'].concat(PIEZA.map(x => x.k)).map(k => { const p = PIEZA.find(x => x.k === k); return `<button class="chip ${cFiltro === k ? 'on' : ''}" data-cf="${k}">${p ? `<span class="c" style="background:${p.h}"></span>` : ''}${k}<span class="k">${cuenta(k)}</span></button>`; }).join('');
+  const wk = weeksOfMonth(d4.getFullYear(), d4.getMonth());
+  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), tot = l.length * 5, pub = l.reduce((n, c) => n + publicados(c), 0);
+    return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${w === OBRA ? 'En construcción' : tot ? pub + ' de ' + tot + ' publicadas' : 'Sin contenidos'}</div></button>`; }).join('');
+  const hoy = cW === nowW ? new Date().getDay() - 1 : -1;
+  if (!camps.length) {
+    const pend = CAMPS.filter(c => c.semana === cW && activa(c) && !conContenido(c));
+    $('#cBoard').innerHTML = cW === OBRA ? obraHTML(0) : `<div class="cempty"><b>${pend.length ? 'Todavía no hay contenidos aprobados' : 'No hay campañas esta semana'}</b>
+      <span>${pend.length ? 'El calendario de contenidos aparece cuando la campaña se marca como Aprobada.' : 'Cuando se apruebe una campaña para esta semana, sus piezas aparecerán aquí.'}</span>
+      ${pend.length ? `<div class="cpend">${pend.map(c => `<button class="btn ghost sm" data-copen="${esc(c.id)}"><span class="pill s-${estado(c.estado).s}" style="padding:2px 8px"><i></i>${esc(c.estado)}</span> ${esc((c.principal || {}).nombre || c.id)}</button>`).join('')}</div>` : (cW > nowW && cW !== OBRA ? `<button class="btn blue sm" data-creq="${cW}">Solicitar campaña para esta semana <span class="arrow">→</span></button>` : '')}</div>`;
+    return;
+  }
+  $('#cBoard').innerHTML = camps.map(c => { const n = publicados(c), p = c.principal || {};
+    return `<div class="cboard" data-cid="${esc(c.id)}">
+      <div class="cbh"><div><h4>${esc(p.nombre || 'Campaña')}<span class="pill s-${estado(c.estado).s}"><i></i>${esc(c.estado)}</span></h4>
+        <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de 5 piezas publicadas</div><div class="prog"><i style="width:${n * 20}%"></i></div></div>
+        <div class="acts"><button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
+      <div class="cgrid">${plan(c).map(d => { const st = (c.contenido || {})[d.i] || 'Pendiente', pc = PIEZA.find(x => x.k === st).h;
+        return `<div class="cpz ${d.i === hoy ? 'today' : ''} ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''}">
+          <div class="dh"><b>${d.dia}</b><span>${d.fecha.toUpperCase()}</span></div>
+          <div class="et">${d.etapa}${d.sec ? ' · secundario' : ''}</div>
+          <h5 data-copen="${esc(c.id)}">${esc(d.titulo)}</h5>
+          <div class="fm">${esc(d.fmt)}</div>
+          ${d.i === 0 && d.ads ? `<div class="ad">📣 ${esc(d.ads.split(' · ')[0])}</div>` : ''}
+          <button class="st" style="--pc:${pc}" data-cst="${esc(c.id)}" data-i="${d.i}" title="Toca para avanzar el estado"><i></i>${st}</button>
+        </div>`; }).join('')}</div>
+    </div>`; }).join('');
+}
+async function avanzarPieza(id, i) {
+  const c = CAMPS.find(x => x.id === id); if (!c) return;
+  const prev = Object.assign({}, c.contenido || {}), cur = prev[i] || 'Pendiente';
+  const next = PIEZA[(PIEZA.findIndex(x => x.k === cur) + 1) % PIEZA.length].k;
+  c.contenido = Object.assign({}, prev, { [i]: next });
+  pintarContenidos(); pintarCal();
+  const b = document.querySelector(`[data-cst="${CSS.escape(id)}"][data-i="${i}"]`); if (b) b.classList.add('saving');
+  try {
+    const r = await api('POST', { accion: 'actualizar', campana: c, quien: USER }); if (!r || !r.ok) throw 0;
+    const k = CAMPS.findIndex(x => x.id === id); if (k > -1 && r.campana) CAMPS[k] = r.campana;
+    toast(plan(c)[i].dia + ' · ' + next);
+  } catch (e) { c.contenido = prev; toast('No se pudo guardar el estado.'); }
+  pintarContenidos(); pintarCal(); pintarStats();
+}
+$('#cPrev').onclick = () => { cW = iso(addDays(parse(cW), -7)); pintarContenidos(); };
+$('#cNext').onclick = () => { cW = iso(addDays(parse(cW), 7)); pintarContenidos(); };
+$('#cHoy').onclick = () => { cW = iso(monday(new Date())); pintarContenidos(); };
+$('#cFil').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { cFiltro = b.dataset.cf; pintarContenidos(); } });
+$('#cStrip').addEventListener('click', e => { const b = e.target.closest('[data-cw]'); if (b) { cW = b.dataset.cw; pintarContenidos(); } });
+$('#contenidos').addEventListener('click', e => {
+  const s = e.target.closest('[data-cst]'); if (s) { avanzarPieza(s.dataset.cst, +s.dataset.i); return; }
+  const o = e.target.closest('[data-copen]'); if (o) { const c = CAMPS.find(x => x.id === o.dataset.copen); abrirDrawer(o.dataset.copen, c && conContenido(c) ? 'cont' : 'camp'); return; }
+  const cp = e.target.closest('[data-ccopy]'); if (cp) { const c = CAMPS.find(x => x.id === cp.dataset.ccopy); if (c) copiar(textoPlan(c)); return; }
+  const rq = e.target.closest('[data-creq]'); if (rq) { const w = rq.dataset.creq, d = parse(w); rY = d.getFullYear(); rM = d.getMonth(); if (!SEL.includes(w)) toggleWeek(w); pintarPick(); $('#solicitar').scrollIntoView({ behavior: 'smooth' }); }
+});
+
 /* ================= CALCULADORA RÁPIDA ================= */
 (function quick() {
   const s = calcDefaults();
@@ -1284,7 +1406,7 @@ $$('.reveal').forEach(el => io.observe(el));
 
 /* ================= INICIO ================= */
 function pintarTodo() {
-  pintarStats(); pintarCal(); pintarPick();
+  pintarStats(); pintarCal(); pintarContenidos(); pintarPick();
   SEL.forEach(w => { const x = FORMS[w].el.querySelector('[data-exist]'); if (x) x.innerHTML = existentes(w); });
 }
 if (DEMO) $('#demoBar').classList.remove('hidden');
