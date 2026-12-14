@@ -372,6 +372,17 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .gate p{color:var(--mute);font-size:14px}
 .gate .people{display:flex;gap:8px;justify-content:center;margin:22px 0 14px;flex-wrap:wrap}
 .gate form{display:grid;gap:10px}
+.gate .loader{display:none;flex-direction:column;align-items:center;gap:18px;margin-top:30px}
+.gate.loading .loader{display:flex;animation:pop .4s ease}
+.gate.loading form,.gate.loading .people,.gate.loading .box > p{display:none}
+.gate.loading img{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 34px rgba(61,91,255,.95));transform:scale(1.03)}}
+.gate .ring{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gate .bar{width:220px;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.gate .bar i{display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--blue2));animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.gate .loader p{color:#c9cde0;font-size:14px;font-family:var(--mono);letter-spacing:.08em}
 .gate .err{color:#ff6b7a;font-size:13px;min-height:18px}
 
 /* toast */
@@ -394,6 +405,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <h2>Centro de campañas</h2>
     <p>Elige tu perfil y escribe el código de acceso.</p>
     <div class="people" id="people"></div>
+    <div class="loader" aria-live="polite"><div class="ring"></div><div class="bar"><i></i></div><p id="loadTxt">Verificando acceso…</p></div>
     <form id="gateForm">
       <input class="inp hidden" id="otro" placeholder="Tu nombre" autocomplete="name">
       <input class="inp" id="codigo" type="password" inputmode="numeric" maxlength="8" placeholder="Código de acceso" autocomplete="off" style="text-align:center;letter-spacing:.3em;font-size:18px">
@@ -647,19 +659,38 @@ $('#people').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
   $$('#people .chip').forEach(x => x.classList.toggle('on', x === b)); $('#otro').value = '';
 });
+function gateLoading(on, txt) {
+  $('#gate').classList.toggle('loading', on);
+  $('#loadTxt').textContent = txt || 'Verificando acceso…';
+}
 $('#gateForm').addEventListener('submit', async e => {
   e.preventDefault();
   const sel = $('#people .chip.on');
   const name = ($('#otro').value.trim() || (sel && sel.dataset.p) || '').trim();
   if (!name) { $('#gateErr').textContent = 'Elige tu perfil.'; return; }
-  CODE = $('#codigo').value.trim(); USER = name;
-  if (DEMO && CODE !== '1122') { $('#gateErr').textContent = 'Código incorrecto.'; return; }
-  if (!DEMO) {
-    try { const r = await fetch(API_URL + '?codigo=' + encodeURIComponent(CODE)).then(x => x.json()); if (!r.ok) { $('#gateErr').textContent = 'Código incorrecto.'; return; } CAMPS = r.campanas || []; }
-    catch (err) { $('#gateErr').textContent = 'No se pudo conectar.'; return; }
+  const code = $('#codigo').value.trim();
+  if (!code) { $('#gateErr').textContent = 'Escribe el código de acceso.'; return; }
+  $('#gateErr').textContent = '';
+  gateLoading(true, 'Verificando acceso…');
+  const t0 = Date.now(), espera = () => new Promise(r => setTimeout(r, Math.max(0, 1100 - (Date.now() - t0))));
+  let ok = false, msg = 'Código incorrecto.';
+  if (DEMO) ok = code === '1122';
+  else {
+    try {
+      const r = await fetch(API_URL + '?codigo=' + encodeURIComponent(code)).then(x => x.json());
+      ok = !!r.ok; if (ok) { $('#loadTxt').textContent = 'Cargando campañas…'; CAMPS = r.campanas || []; }
+    } catch (err) { msg = 'No se pudo conectar. Revisa tu internet.'; }
   }
+  await espera();
+  if (!ok) { gateLoading(false); $('#gateErr').textContent = msg; $('#codigo').select(); return; }
+  CODE = code; USER = name;
   store.set('sc_user', USER); try { sessionStorage.setItem('sc_code', CODE); } catch (e) {}
-  $('#gate').classList.add('off'); pintarUser(); cargar();
+  $('#loadTxt').textContent = 'Bienvenido, ' + USER;
+  await new Promise(r => setTimeout(r, 450));
+  pintarUser(); pintarTodo();
+  $('#gate').classList.add('off');
+  setTimeout(() => gateLoading(false), 600);
+  if (DEMO) cargar();
 });
 function pintarUser() { $('#whoName').textContent = USER || '—'; $('#whoAv').textContent = (USER || '?').slice(0, 1).toUpperCase(); }
 const ROL = { Lewis: 'Propietario · Simocell', Cristina: 'Simocell', MIGNITE: 'Marketing partner' };
