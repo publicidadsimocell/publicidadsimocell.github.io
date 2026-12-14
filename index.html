@@ -547,7 +547,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 <script>
 /* ================= CONFIGURACIÓN ================= */
 // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec).
-const API_URL = '';
+const API_URL = /github\.io$/.test(location.hostname) ? 'https://script.google.com/macros/s/AKfycbzzgpwcZOAdbpv_fzAqURW4IdiyW7I59b1RwTEyIFxpLF6yPrI8MbALJUO8DnSAbNqa/exec' : '';
 const PERSONAS = ['Lewis', 'Cristina', 'MIGNITE'];
 const ESTADOS = [
   { k: 'Solicitada', s: 'sol', c: 'var(--st-sol)', h: '#9aa0b8' },
@@ -1065,7 +1065,7 @@ $('#dCopy').onclick = () => copiar(textoCampana(leerDrawer()));
 $('#dDel').onclick = async () => {
   const b = $('#dDel');
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Eliminar'; }, 3000); return; }
-  const id = CUR.id; const r = await api('POST', { accion: 'eliminar', id });
+  const id = CUR.id; const r = await api('POST', { accion: 'eliminar', id, quien: USER });
   if (r && r.ok) { CAMPS = CAMPS.filter(x => x.id !== id); pintarTodo(); cerrarDrawer(); toast('Campaña eliminada.'); } else toast('No se pudo eliminar.');
   b.dataset.sure = ''; b.textContent = 'Eliminar';
 };
@@ -1215,6 +1215,7 @@ function pintarTodo() {
   SEL.forEach(w => { const x = FORMS[w].el.querySelector('[data-exist]'); if (x) x.innerHTML = existentes(w); });
 }
 if (DEMO) $('#demoBar').classList.remove('hidden');
+else setInterval(() => { if (!CUR && !SEL.length && $('#gate').classList.contains('off') && document.visibilityState === 'visible') cargar(); }, 60000);
 pintarUser();
 if (!USER || (!DEMO && !CODE)) abrirGate(); else { $('#gate').classList.add('off'); cargar(); }
 pintarTodo();
