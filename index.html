@@ -396,7 +396,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <div class="people" id="people"></div>
     <form id="gateForm">
       <input class="inp hidden" id="otro" placeholder="Tu nombre" autocomplete="name">
-      <input class="inp" id="codigo" placeholder="Código de acceso" autocomplete="off" style="text-align:center;letter-spacing:.2em">
+      <input class="inp" id="codigo" type="password" inputmode="numeric" maxlength="8" placeholder="Código de acceso" autocomplete="off" style="text-align:center;letter-spacing:.3em;font-size:18px">
       <div class="err" id="gateErr"></div>
       <button class="btn blue" style="justify-content:center">Entrar <span class="arrow">→</span></button>
     </form>
@@ -592,7 +592,7 @@ async function copiar(t) {
 
 /* ================= DATOS ================= */
 let USER = store.get('sc_user', '');
-let CODE = store.get('sc_code', '');
+let CODE = (() => { try { return sessionStorage.getItem('sc_code') || ''; } catch (e) { return ''; } })();
 let CAMPS = [];
 const DEMO = !API_URL;
 
@@ -653,11 +653,12 @@ $('#gateForm').addEventListener('submit', async e => {
   const name = ($('#otro').value.trim() || (sel && sel.dataset.p) || '').trim();
   if (!name) { $('#gateErr').textContent = 'Elige tu perfil.'; return; }
   CODE = $('#codigo').value.trim(); USER = name;
+  if (DEMO && CODE !== '1122') { $('#gateErr').textContent = 'Código incorrecto.'; return; }
   if (!DEMO) {
     try { const r = await fetch(API_URL + '?codigo=' + encodeURIComponent(CODE)).then(x => x.json()); if (!r.ok) { $('#gateErr').textContent = 'Código incorrecto.'; return; } CAMPS = r.campanas || []; }
     catch (err) { $('#gateErr').textContent = 'No se pudo conectar.'; return; }
   }
-  store.set('sc_user', USER); store.set('sc_code', CODE);
+  store.set('sc_user', USER); try { sessionStorage.setItem('sc_code', CODE); } catch (e) {}
   $('#gate').classList.add('off'); pintarUser(); cargar();
 });
 function pintarUser() { $('#whoName').textContent = USER || '—'; $('#whoAv').textContent = (USER || '?').slice(0, 1).toUpperCase(); }
@@ -1218,7 +1219,7 @@ function pintarTodo() {
 if (DEMO) $('#demoBar').classList.remove('hidden');
 else setInterval(() => { if (!CUR && !SEL.length && $('#gate').classList.contains('off') && document.visibilityState === 'visible') cargar(); }, 60000);
 pintarUser();
-if (!USER || (!DEMO && !CODE)) abrirGate(); else { $('#gate').classList.add('off'); cargar(); }
+if (!CODE) abrirGate(); else { $('#gate').classList.add('off'); cargar(); }
 pintarTodo();
 </script>
 </body>

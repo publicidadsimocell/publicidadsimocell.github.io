@@ -20,6 +20,6 @@ Centro de campañas comerciales semanales de **Simocell Mobile Store × MIGNITE*
 
 1. En Apps Script: **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier persona*.
 2. Copia la URL que termina en `/exec` y pégala en `index.html`, en `const API_URL = ''`.
-3. El código de acceso de la página está en `CONFIG.CODIGO` en `Code.gs`.
+3. El código de acceso (1122) está en `CONFIG.CODIGO` en `Code.gs`.
 
 Sin `API_URL`, la página funciona en **modo demostración**: guarda en el navegador y no envía correos.
