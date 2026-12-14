@@ -189,6 +189,9 @@ section.blk{padding:110px 0 30px;position:relative}
 .wk:hover{border-color:var(--dim)}
 .wk.on{border-color:var(--blue);background:rgba(61,91,255,.1);box-shadow:inset 0 0 0 1px var(--blue)}
 .wk.past{opacity:.38;cursor:not-allowed}
+.wk.obra-wk{cursor:not-allowed;border:1px dashed rgba(255,181,71,.5);background:repeating-linear-gradient(-45deg,rgba(255,181,71,.08) 0 14px,transparent 14px 28px);background-size:40px 40px;animation:obraBg 1.4s linear infinite}
+.wk.obra-wk .tick{border:0;width:auto;height:auto;top:10px;right:10px}
+.wk.obra-wk .g1{animation:spin 2.6s linear infinite}
 .wk.taken{border-style:dashed;background:rgba(255,255,255,.02)}
 .wk.taken .tick{border:0;color:var(--blue2);font-size:10px}
 .wk.taken:hover{border-color:var(--blue2)}
@@ -772,6 +775,7 @@ function cardHTML(c) {
     ${conContenido(c) ? (() => { const n = publicados(c); return `<div class="cprog">Contenidos <span><i style="width:${n * 20}%"></i></span><b style="color:var(--ink)">${n}/5</b></div>`; })() : ''}
   </div>`;
 }
+const gearMini = () => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="g1" style="transform-origin:12px 12px"><circle cx="12" cy="12" r="7" fill="none" stroke="#ffb547" stroke-width="3" stroke-dasharray="3.4 2.1"/><circle cx="12" cy="12" r="5" fill="#ffb547"/><circle cx="12" cy="12" r="2" fill="#0c0e15"/></g></svg>`;
 function obraHTML(hay) {
   const gear = (cx, cy, r, cls) => `<g class="${cls}" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="${r * .42}" stroke-dasharray="${r * .5} ${r * .38}"/><circle cx="${cx}" cy="${cy}" r="${r * .78}" fill="currentColor"/><circle cx="${cx}" cy="${cy}" r="${r * .3}" fill="#0c0e15"/></g>`;
   return `<div class="obra ${hay ? 'mini' : ''}">
@@ -780,7 +784,7 @@ function obraHTML(hay) {
       <g class="wr"><path d="M100 76 L93 50" stroke="#c98a3a" stroke-width="5" stroke-linecap="round"/><rect x="82" y="42" width="22" height="10" rx="2.5" fill="#ffb547" transform="rotate(-16 93 47)"/></g>
       <g class="sp"><circle cx="76" cy="52" r="2" fill="#ffd27a"/><circle cx="72" cy="46" r="1.6" fill="#ffd27a"/><circle cx="80" cy="44" r="1.4" fill="#ffd27a"/></g>
     </svg>
-    <div class="obra-tx"><b>En construcción</b><span>${hay ? 'Esta semana se está trabajando la campaña.' : 'Estamos preparando la campaña de esta semana.'}</span><div class="obra-bar"><i></i></div></div>
+    <div class="obra-tx"><b>En construcción</b><span>Estamos preparando el nuevo modelo de trabajo esta semana.</span><div class="obra-bar"><i></i></div></div>
   </div>`;
 }
 function pintarCal() {
@@ -792,7 +796,7 @@ function pintarCal() {
     const isNow = w === nowW;
     return `<div class="week ${isNow ? 'now' : ''}">
       <div class="wl"><div><div class="wn">SEMANA ${i + 1}</div><div class="wd">${weekLabel(w)}</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w < nowW ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w <= nowW ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
       <div class="days">${isNow ? obraHTML(list.length) : ''}${list.length ? list.map(cardHTML).join('') : (isNow ? '' : `<div class="empty">${filtro === 'Todas' ? 'Sin campañas esta semana.' : 'Nada con estado “' + filtro + '”.'}</div>`)}</div>
     </div>`;
   }).join('');
@@ -940,6 +944,10 @@ function pintarPick() {
   $('#rMonth').textContent = MESES[rM] + ' ' + rY;
   const nowW = iso(monday(new Date()));
   $('#wkpick').innerHTML = weeksOfMonth(rY, rM).map((w, i) => {
+    if (w === nowW) return `<div class="wk obra-wk" aria-disabled="true" title="Solicitudes pausadas esta semana">
+      <span class="tick">${gearMini()}</span>
+      <div class="a">SEMANA ${i + 1} · ACTUAL</div><div class="b">${weekLabel(w)}</div>
+      <div class="c"><b style="color:#ffcf7a">En construcción</b> · solicitudes pausadas</div></div>`;
     const past = w < nowW; const ya = CAMPS.find(c => c.semana === w && activa(c));
     const rej = CAMPS.filter(c => c.semana === w && !activa(c)).length;
     return `<button type="button" class="wk ${SEL.includes(w) ? 'on' : ''} ${past ? 'past' : ''} ${ya ? 'taken' : ''}" data-w="${w}" ${ya ? `data-open="${esc(ya.id)}"` : ''} ${past ? 'disabled' : ''}>
@@ -952,6 +960,7 @@ $('#rPrev').onclick = () => { rM--; if (rM < 0) { rM = 11; rY--; } pintarPick();
 $('#rNext').onclick = () => { rM++; if (rM > 11) { rM = 0; rY++; } pintarPick(); };
 $('#wkpick').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled) return; if (b.dataset.open) { abrirDrawer(b.dataset.open); toast('Esa semana ya tiene su campaña. Puedes editarla aquí.'); return; } toggleWeek(b.dataset.w); pintarPick(); });
 function toggleWeek(w) {
+  if (w === iso(monday(new Date())) && !SEL.includes(w)) { toast('Esta semana está en construcción: estamos preparando el nuevo modelo de trabajo.'); return; }
   if (SEL.includes(w)) { SEL = SEL.filter(x => x !== w); FORMS[w] && FORMS[w].el.remove(); delete FORMS[w]; }
   else { SEL.push(w); SEL.sort(); crearForm(w); }
   ordenarForms(); resumen();
