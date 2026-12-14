@@ -591,6 +591,8 @@ const ESTADOS = [
 ];
 const activa = c => c.estado !== 'Rechazada';
 const TASA_DEFECTO = 63;
+// Semana en construcción: solicitudes pausadas. Pon '' para quitarla.
+const OBRA = '2026-12-14';
 
 /* ================= UTILIDADES ================= */
 const $ = s => document.querySelector(s);
@@ -796,8 +798,8 @@ function pintarCal() {
     const isNow = w === nowW;
     return `<div class="week ${isNow ? 'now' : ''}">
       <div class="wl"><div><div class="wn">SEMANA ${i + 1}</div><div class="wd">${weekLabel(w)}</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w <= nowW ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
-      <div class="days">${isNow ? obraHTML(list.length) : ''}${list.length ? list.map(cardHTML).join('') : (isNow ? '' : `<div class="empty">${filtro === 'Todas' ? 'Sin campañas esta semana.' : 'Nada con estado “' + filtro + '”.'}</div>`)}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w < nowW || w === OBRA ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
+      <div class="days">${w === OBRA ? obraHTML(list.length) : ''}${list.length ? list.map(cardHTML).join('') : (w === OBRA ? '' : `<div class="empty">${filtro === 'Todas' ? 'Sin campañas esta semana.' : 'Nada con estado “' + filtro + '”.'}</div>`)}</div>
     </div>`;
   }).join('');
   pintarFiltros();
@@ -944,9 +946,9 @@ function pintarPick() {
   $('#rMonth').textContent = MESES[rM] + ' ' + rY;
   const nowW = iso(monday(new Date()));
   $('#wkpick').innerHTML = weeksOfMonth(rY, rM).map((w, i) => {
-    if (w === nowW) return `<div class="wk obra-wk" aria-disabled="true" title="Solicitudes pausadas esta semana">
+    if (w === OBRA) return `<div class="wk obra-wk" aria-disabled="true" title="Solicitudes pausadas esta semana">
       <span class="tick">${gearMini()}</span>
-      <div class="a">SEMANA ${i + 1} · ACTUAL</div><div class="b">${weekLabel(w)}</div>
+      <div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div>
       <div class="c"><b style="color:#ffcf7a">En construcción</b> · solicitudes pausadas</div></div>`;
     const past = w < nowW; const ya = CAMPS.find(c => c.semana === w && activa(c));
     const rej = CAMPS.filter(c => c.semana === w && !activa(c)).length;
@@ -960,7 +962,7 @@ $('#rPrev').onclick = () => { rM--; if (rM < 0) { rM = 11; rY--; } pintarPick();
 $('#rNext').onclick = () => { rM++; if (rM > 11) { rM = 0; rY++; } pintarPick(); };
 $('#wkpick').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled) return; if (b.dataset.open) { abrirDrawer(b.dataset.open); toast('Esa semana ya tiene su campaña. Puedes editarla aquí.'); return; } toggleWeek(b.dataset.w); pintarPick(); });
 function toggleWeek(w) {
-  if (w === iso(monday(new Date())) && !SEL.includes(w)) { toast('Esta semana está en construcción: estamos preparando el nuevo modelo de trabajo.'); return; }
+  if (w === OBRA && !SEL.includes(w)) { toast('Esta semana está en construcción: estamos preparando el nuevo modelo de trabajo.'); return; }
   if (SEL.includes(w)) { SEL = SEL.filter(x => x !== w); FORMS[w] && FORMS[w].el.remove(); delete FORMS[w]; }
   else { SEL.push(w); SEL.sort(); crearForm(w); }
   ordenarForms(); resumen();
@@ -1001,6 +1003,7 @@ function crearForm(w) {
   el.querySelector('[data-dup]').onclick = () => {
     const nx = iso(addDays(parse(w), 7));
     if (nx < iso(monday(new Date()))) return;
+    if (nx === OBRA) return;
     if (CAMPS.some(c => c.semana === nx && activa(c))) { toast('La semana siguiente ya tiene su campaña.'); return; }
     if (!SEL.includes(nx)) toggleWeek(nx);
     const d = leerForm(w), t = FORMS[nx].el;
