@@ -685,7 +685,7 @@ $('#gateForm').addEventListener('submit', async e => {
   if (!ok) { gateLoading(false); $('#gateErr').textContent = msg; $('#codigo').select(); return; }
   CODE = code; USER = name;
   store.set('sc_user', USER); try { sessionStorage.setItem('sc_code', CODE); } catch (e) {}
-  $('#loadTxt').textContent = 'Bienvenido, ' + USER;
+  $('#loadTxt').textContent = (USER === 'Cristina' ? '¡Bienvenida, ' : '¡Bienvenido, ') + USER + '!';
   await new Promise(r => setTimeout(r, 450));
   pintarUser(); pintarTodo();
   $('#gate').classList.add('off');
