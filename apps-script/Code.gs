@@ -31,6 +31,18 @@ function hoja_() {
   return sh;
 }
 
+function log_(accion, c, quien, detalle) {
+  var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  var lg = ss.getSheetByName('Historial');
+  if (!lg) {
+    lg = ss.insertSheet('Historial');
+    lg.appendRow(['fecha', 'accion', 'id', 'semana', 'estado', 'quien', 'detalle', 'campana_json']);
+    lg.setFrozenRows(1);
+    lg.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#0a0b10').setFontColor('#ffffff');
+  }
+  lg.appendRow([new Date(), accion, c.id || '', c.semana || '', c.estado || '', quien || '', detalle || '', JSON.stringify(c)]);
+}
+
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -79,7 +91,7 @@ function doPost(e) {
   try {
     if (body.accion === 'crear') return json_(crear_(body.campanas || [], body.solicitante || ''));
     if (body.accion === 'actualizar') return json_(actualizar_(body.campana, body.quien || ''));
-    if (body.accion === 'eliminar') return json_(eliminar_(body.id));
+    if (body.accion === 'eliminar') return json_(eliminar_(body.id, body.quien || ''));
     return json_({ ok: false, error: 'accion' });
   } finally {
     lock.releaseLock();
@@ -100,6 +112,7 @@ function crear_(lista, solicitante) {
     c.creado = new Date().toISOString();
     var hist = [{ fecha: c.creado, estado: 'Solicitada', quien: solicitante }];
     sh.appendRow(fila_(c, hist));
+    log_('Solicitud creada', c, solicitante, '');
     c.historial = hist;
     creadas.push(c);
   });
@@ -128,6 +141,7 @@ function actualizar_(c, quien) {
       c.solicitante = c.solicitante || prev[3];
       sh.getRange(row, 1, 1, COLS.length).setValues([fila_(c, hist)]);
       c.historial = hist;
+      log_(estadoAnterior !== c.estado ? 'Cambio de estado' : 'Edición', c, quien, estadoAnterior !== c.estado ? estadoAnterior + ' → ' + c.estado : 'Productos, presupuesto o contenidos editados');
       if (estadoAnterior !== c.estado) avisoEstado_(c, estadoAnterior, quien);
       return { ok: true, campana: c };
     }
@@ -135,11 +149,22 @@ function actualizar_(c, quien) {
   return { ok: false, error: 'no_encontrada' };
 }
 
-function eliminar_(id) {
+function eliminar_(id, quien) {
   var sh = hoja_();
   var ids = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
   for (var i = 0; i < ids.length; i++) {
-    if (ids[i][0] === id) { sh.deleteRow(i + 2); return { ok: true }; }
+    if (ids[i][0] === id) {
+      var fila = sh.getRange(i + 2, 1, 1, COLS.length).getValues()[0];
+      var c = {}; try { c = JSON.parse(fila[19] || '{}'); } catch (e) {}
+      c.id = id; c.semana = fila[1]; c.estado = fila[2];
+      var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+      var el = ss.getSheetByName('Eliminadas') || ss.insertSheet('Eliminadas');
+      if (el.getLastRow() === 0) { el.appendRow(COLS.concat(['eliminada_por', 'eliminada_el'])); el.setFrozenRows(1); }
+      el.appendRow(fila.concat([quien || '', new Date()]));
+      log_('Eliminada', c, quien, 'Copia guardada en la pestaña Eliminadas');
+      sh.deleteRow(i + 2);
+      return { ok: true };
+    }
   }
   return { ok: false, error: 'no_encontrada' };
 }
