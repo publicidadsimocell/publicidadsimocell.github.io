@@ -352,14 +352,34 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .cpz:last-child{border-right:0}
 .cpz.today{background:linear-gradient(180deg,rgba(61,91,255,.12),transparent 70%)}
 .cpz.today::before{content:'HOY';position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--blue2)}
-.cpz.dim{opacity:.28}
+.pzc{display:flex;flex-direction:column;gap:6px;transition:opacity .25s}
+.pzc + .pzc{border-top:1px dashed var(--line2);padding-top:12px;margin-top:4px}
+.pzc.extra .et{color:#ffcf7a}
+.pzc.dim{opacity:.28}
+.pzr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.edbtn{background:none;border:1px solid var(--line2);color:var(--mute);border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:.2s}
+.edbtn:hover{color:var(--ink);border-color:var(--ink)}
+.edrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.addpz{margin-top:auto;background:none;border:1px dashed var(--line2);color:var(--dim);border-radius:12px;padding:8px;font-size:12.5px;cursor:pointer;transition:.2s}
+.addpz:hover{color:var(--ink);border-color:var(--blue);background:rgba(61,91,255,.08)}
+.pzm{position:fixed;inset:0;z-index:80;background:rgba(3,4,8,.7);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.pzm.on{opacity:1;pointer-events:auto}
+.pzbox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:20px;transform:translateY(16px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pzm.on .pzbox{transform:none}
+.pzh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.pzh h3{font-family:var(--display);font-size:22px;font-weight:600;margin-top:4px}
+.pzf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pzf label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mute)}
+.pzf .full{grid-column:1/-1}
+.pzact{display:flex;gap:8px;align-items:center;margin-top:18px;flex-wrap:wrap}
+@media (max-width:520px){.pzf{grid-template-columns:1fr}}
 .cpz .dh{display:flex;align-items:baseline;gap:8px}.cpz .dh b{font-family:var(--display);font-size:18px}.cpz .dh span{font-family:var(--mono);font-size:10.5px;color:var(--mute)}
 .cpz .et{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2)}
 .cpz h5{font-size:14.5px;font-weight:600;line-height:1.3;cursor:pointer}
 .cpz h5:hover{text-decoration:underline;text-underline-offset:3px}
 .cpz .fm{font-size:12.5px;color:var(--mute);line-height:1.35}
 .cpz .ad{font-size:11.5px;color:#ffcf7a}
-.cpz .st{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12px;font-family:inherit;border:1px solid var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);cursor:pointer;transition:transform .15s}
+.cpz .st{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12px;font-family:inherit;border:1px solid var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);cursor:pointer;transition:transform .15s}
 .cpz .st:active{transform:scale(.95)}
 .cpz .st i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .cpz .st.saving{opacity:.6}
@@ -620,6 +640,18 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 
 <!-- DRAWER -->
 <div class="scrim" id="scrim"></div>
+<div class="pzm" id="pzm" aria-hidden="true"><form class="pzbox" id="pzForm" autocomplete="off">
+  <div class="pzh"><div><div class="mono" id="pzSub" style="color:var(--mute)">—</div><h3 id="pzTit">Agregar contenido</h3></div><button type="button" class="iconbtn" id="pzX" aria-label="Cerrar">✕</button></div>
+  <div class="pzf">
+    <label>Día<select class="inp" id="pzDia"></select></label>
+    <label>Formato<input class="inp" id="pzFmt" list="pzFmts" placeholder="Reel, historia, carrusel…"></label>
+    <label class="full">Título<input class="inp" id="pzTitulo" placeholder="Ej. Unboxing del Galaxy S26 Ultra"></label>
+    <label class="full">Detalles · uno por línea<textarea class="inp" id="pzPuntos" rows="5" placeholder="Qué debe llevar la pieza"></textarea></label>
+    <label class="full">Hooks · opcional, uno por línea<textarea class="inp" id="pzHooks" rows="2"></textarea></label>
+  </div>
+  <div class="pzact"><button type="button" class="btn ghost sm hidden" id="pzDel">Eliminar</button><span style="flex:1"></span><button type="button" class="btn ghost sm" id="pzCancel">Cancelar</button><button class="btn blue sm" id="pzSave">Guardar</button></div>
+</form></div>
+<datalist id="pzFmts"><option value="Reel comercial"><option value="Arte promocional"><option value="Reel o arte promocional"><option value="2 a 3 historias"><option value="Carrusel comercial"><option value="Post"><option value="Video corto / TikTok"><option value="Live"><option value="Sorteo"><option value="Testimonio de cliente"></datalist>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="dh">
     <div><div class="mono" id="dId" style="color:var(--dim)">—</div><h3 id="dTitle">—</h3></div>
@@ -835,7 +867,7 @@ function cardHTML(c) {
     <h4>${esc(p.nombre || 'Sin producto')}</h4>
     <div class="sec">${s.nombre ? '+ ' + esc(s.nombre) : 'Solo producto principal'}</div>
     <div class="meta"><span>${p.precio ? '<b>' + rd(num(p.precio)) + '</b>' : '—'}</span><span>Ads <b>${b.usd ? usd(num(b.usd)) : '—'}</b> · ${b.dias || '—'}d</span></div>
-    ${conContenido(c) ? (() => { const n = publicados(c); return `<div class="cprog">Contenidos <span><i style="width:${n * 20}%"></i></span><b style="color:var(--ink)">${n}/5</b></div>`; })() : ''}
+    ${conContenido(c) ? (() => { const n = publicados(c), t = totalPz(c); return `<div class="cprog">Contenidos <span><i style="width:${t ? n / t * 100 : 0}%"></i></span><b style="color:var(--ink)">${n}/${t}</b></div>`; })() : ''}
   </div>`;
 }
 const gearMini = () => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="g1" style="transform-origin:12px 12px"><circle cx="12" cy="12" r="7" fill="none" stroke="#ffb547" stroke-width="3" stroke-dasharray="3.4 2.1"/><circle cx="12" cy="12" r="5" fill="#ffb547"/><circle cx="12" cy="12" r="2" fill="#0c0e15"/></g></svg>`;
@@ -1180,7 +1212,7 @@ function leerDrawer() {
 }
 function cerrarDrawer() { $('#scrim').classList.remove('on'); $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); CUR = null; }
 $('#dClose').onclick = cerrarDrawer; $('#scrim').onclick = cerrarDrawer;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && CUR) cerrarDrawer(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#pzm').classList.contains('on')) { cerrarPieza(); return; } if (CUR) cerrarDrawer(); });
 $('#dSave').onclick = async () => {
   const c = leerDrawer();
   if (activa(c) && CAMPS.some(x => x.id !== c.id && x.semana === c.semana && activa(x))) { toast('Esa semana ya tiene otra campaña activa. Recházala primero.'); return; }
@@ -1210,7 +1242,6 @@ const PIEZA = [
 ];
 const DIAS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE'];
 const conContenido = c => c && (c.estado === 'Aprobada' || c.estado === 'Completada');
-const publicados = c => Object.values(c.contenido || {}).filter(v => v === 'Publicado').length;
 function plan(c) {
   const p = c.principal || {}, s = c.secundario, b = c.presupuesto || {};
   const n = p.nombre || 'el producto', pr = p.precio ? rd(num(p.precio)) : 'precio por confirmar';
@@ -1245,6 +1276,18 @@ function plan(c) {
       ads: 'Posible refuerzo publicitario según resultados', mk: 'arte' }
   ].map((d, i) => Object.assign(d, { dia: DIAS[i], fecha: fecha(i), i }));
 }
+function piezas(c) {
+  const ed = c.ediciones || {};
+  const f = i => { const d = addDays(parse(c.semana), i); return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); };
+  const auto = plan(c).map(d => { const o = ed[d.i], x = Object.assign({}, d, { k: String(d.i), di: d.i, auto: true, editada: !!o });
+    if (o) { ['titulo', 'fmt', 'puntos', 'hooks'].forEach(q => { if (o[q] != null) x[q] = o[q]; }); if (o.di != null) x.di = +o.di; }
+    return x; });
+  const ex = (c.extras || []).map(e => ({ k: 'x' + e.id, id: e.id, di: +e.di || 0, etapa: 'Adicional', titulo: e.titulo || 'Contenido', fmt: e.fmt || '', puntos: e.puntos || [], hooks: e.hooks || [], ads: '', mk: 'arte', extra: true }));
+  return auto.concat(ex).map(x => Object.assign(x, { dia: DIAS[x.di], fecha: f(x.di) })).sort((a, b) => a.di - b.di || (a.extra ? 1 : 0) - (b.extra ? 1 : 0));
+}
+const estPz = (c, k) => (c.contenido || {})[k] || 'Pendiente';
+const totalPz = c => piezas(c).length;
+const publicados = c => piezas(c).filter(x => estPz(c, x.k) === 'Publicado').length;
 function mockHTML(d, c) {
   const p = c.principal || {}, s = c.secundario || {};
   const n = esc(p.nombre || 'Producto'), pr = p.precio ? rd(num(p.precio)) : '';
@@ -1258,21 +1301,21 @@ function mockHTML(d, c) {
 }
 function pintarContenido() {
   const c = leerDrawer(); CUR.contenido = CUR.contenido || {};
-  const pl = plan(c), n = Object.values(CUR.contenido).filter(v => v === 'Publicado').length;
+  const pl = piezas(c), t = pl.length, n = pl.filter(d => CUR.contenido[d.k] === 'Publicado').length;
   $('#dBody [data-pane=cont]').innerHTML = `
-    <div class="cont-head"><div><h4>Semana del ${weekLabel(c.semana)}</h4><p>${esc((c.principal || {}).nombre || '')}${c.secundario ? ' + ' + esc(c.secundario.nombre) : ''} · ${n} de 5 piezas publicadas</p></div>
-      <button class="btn ghost sm" id="copyCont">Copiar calendario</button></div>
-    <div class="prog"><i style="width:${n * 20}%"></i></div>
-    ${pl.map(d => { const st = CUR.contenido[d.i] || 'Pendiente'; return `<div class="cday">
-      <div class="dd"><b>${d.dia}</b><span>${d.fecha.toUpperCase()}</span><em>${d.etapa}</em></div>
+    <div class="cont-head"><div><h4>Semana del ${weekLabel(c.semana)}</h4><p>${esc((c.principal || {}).nombre || '')}${c.secundario ? ' + ' + esc(c.secundario.nombre) : ''} · ${n} de ${t} piezas publicadas</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn blue sm" id="addCont">+ Agregar contenido</button><button class="btn ghost sm" id="copyCont">Copiar calendario</button></div></div>
+    <div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div>
+    ${pl.map(d => { const st = CUR.contenido[d.k] || 'Pendiente'; return `<div class="cday">
+      <div class="dd"><b>${d.dia}</b><span>${d.fecha.toUpperCase()}</span><em>${esc(d.etapa)}</em>${d.editada ? '<em style="color:#ffcf7a">Editado</em>' : ''}</div>
       ${mockHTML(d, c)}
-      <div><h5>${esc(d.titulo)}</h5><div class="fmt">${d.fmt}</div>
+      <div><div class="edrow"><h5>${esc(d.titulo)}</h5><button type="button" class="edbtn" data-ped="${d.k}">✎ Editar</button></div><div class="fmt">${esc(d.fmt)}</div>
         <ul>${d.puntos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${d.hooks.length ? `<div class="hooks"><small>IDEAS DE HOOK · TOCA PARA COPIAR</small>${d.hooks.map(h => `<div data-hook="${esc(h)}">“${esc(h)}”</div>`).join('')}</div>` : ''}
         ${d.ads ? `<div class="adtag">Meta Ads · ${esc(d.ads)}</div>` : ''}
-        <div class="pz" data-pz="${d.i}">${PIEZA.map(x => `<button type="button" data-v="${x.k}" class="${st === x.k ? 'on' : ''}" style="${st === x.k ? 'background:' + x.h : ''}">${x.k}</button>`).join('')}</div>
+        <div class="pz" data-pz="${d.k}">${PIEZA.map(x => `<button type="button" data-v="${x.k}" class="${st === x.k ? 'on' : ''}" style="${st === x.k ? 'background:' + x.h : ''}">${x.k}</button>`).join('')}</div>
       </div></div>`; }).join('')}
-    <p class="note">El plan se arma con los datos de la campaña. Si cambias productos, precio u oferta en la pestaña Campaña, se actualiza solo. Guarda para registrar el avance de cada pieza.</p>`;
+    <p class="note">El plan se arma con los datos de la campaña. Si cambias productos, precio u oferta en la pestaña Campaña, se actualiza solo. Puedes editar cualquier pieza o agregar más; eso se guarda al momento. Los estados que cambies aquí se guardan con «Guardar cambios».</p>`;
 }
 function pintarTabs() {
   const ok = conContenido(CUR); const t = $('#tabCont');
@@ -1290,24 +1333,26 @@ $('#dBody').addEventListener('click', e => {
   const z = e.target.closest('[data-pz] [data-v]');
   if (z) { CUR.contenido = CUR.contenido || {}; CUR.contenido[z.closest('[data-pz]').dataset.pz] = z.dataset.v; pintarContenido(); return; }
   const h = e.target.closest('[data-hook]'); if (h) { copiar(h.dataset.hook); return; }
+  const pe = e.target.closest('[data-ped]'); if (pe) { abrirPieza(CUR.id, pe.dataset.ped); return; }
+  if (e.target.closest('#addCont')) { abrirPieza(CUR.id, null); return; }
   if (e.target.closest('#copyCont')) {
     const c = leerDrawer();
-    copiar(`*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + plan(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt}: ${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + ((CUR.contenido || {})[d.i] || 'Pendiente')).join('\n\n'));
+    copiar(textoPlan(Object.assign({}, c, { contenido: CUR.contenido })));
   }
 });
 
 /* ================= SECCIÓN CALENDARIO DE CONTENIDOS ================= */
 let cW = iso(monday(new Date())), cFiltro = 'Todas';
-const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + plan(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt}: ${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + ((c.contenido || {})[d.i] || 'Pendiente')).join('\n\n');
+const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + piezas(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt ? d.fmt + ': ' : ''}${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + estPz(c, d.k)).join('\n\n');
 function pintarContenidos() {
   const nowW = iso(monday(new Date())), d0 = parse(cW), d4 = addDays(d0, 4);
   $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d4.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d4.getDate() + ' ' + MESES[d4.getMonth()].slice(0, 3) + ' ' + d4.getFullYear();
   const aprob = w => CAMPS.filter(c => c.semana === w && conContenido(c));
   const camps = aprob(cW);
-  const cuenta = k => camps.reduce((n, c) => n + [0, 1, 2, 3, 4].filter(i => k === 'Todas' || ((c.contenido || {})[i] || 'Pendiente') === k).length, 0);
+  const cuenta = k => camps.reduce((n, c) => n + piezas(c).filter(d => k === 'Todas' || estPz(c, d.k) === k).length, 0);
   $('#cFil').innerHTML = ['Todas'].concat(PIEZA.map(x => x.k)).map(k => { const p = PIEZA.find(x => x.k === k); return `<button class="chip ${cFiltro === k ? 'on' : ''}" data-cf="${k}">${p ? `<span class="c" style="background:${p.h}"></span>` : ''}${k}<span class="k">${cuenta(k)}</span></button>`; }).join('');
   const wk = weeksOfMonth(d4.getFullYear(), d4.getMonth());
-  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), tot = l.length * 5, pub = l.reduce((n, c) => n + publicados(c), 0);
+  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), tot = l.reduce((n, c) => n + totalPz(c), 0), pub = l.reduce((n, c) => n + publicados(c), 0);
     return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${w === OBRA ? 'En construcción' : tot ? pub + ' de ' + tot + ' publicadas' : 'Sin contenidos'}</div></button>`; }).join('');
   const hoy = cW === nowW ? new Date().getDay() - 1 : -1;
   if (!camps.length) {
@@ -1317,33 +1362,37 @@ function pintarContenidos() {
       ${pend.length ? `<div class="cpend">${pend.map(c => `<button class="btn ghost sm" data-copen="${esc(c.id)}"><span class="pill s-${estado(c.estado).s}" style="padding:2px 8px"><i></i>${esc(c.estado)}</span> ${esc((c.principal || {}).nombre || c.id)}</button>`).join('')}</div>` : (cW > nowW && cW !== OBRA ? `<button class="btn blue sm" data-creq="${cW}">Solicitar campaña para esta semana <span class="arrow">→</span></button>` : '')}</div>`;
     return;
   }
-  $('#cBoard').innerHTML = camps.map(c => { const n = publicados(c), p = c.principal || {};
+  $('#cBoard').innerHTML = camps.map(c => { const n = publicados(c), t = totalPz(c), p = c.principal || {}, ps = piezas(c);
     return `<div class="cboard" data-cid="${esc(c.id)}">
       <div class="cbh"><div><h4>${esc(p.nombre || 'Campaña')}<span class="pill s-${estado(c.estado).s}"><i></i>${esc(c.estado)}</span></h4>
-        <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de 5 piezas publicadas</div><div class="prog"><i style="width:${n * 20}%"></i></div></div>
-        <div class="acts"><button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
-      <div class="cgrid">${plan(c).map(d => { const st = (c.contenido || {})[d.i] || 'Pendiente', pc = PIEZA.find(x => x.k === st).h;
-        return `<div class="cpz ${d.i === hoy ? 'today' : ''} ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''}">
-          <div class="dh"><b>${d.dia}</b><span>${d.fecha.toUpperCase()}</span></div>
-          <div class="et">${d.etapa}${d.sec ? ' · secundario' : ''}</div>
-          <h5 data-copen="${esc(c.id)}">${esc(d.titulo)}</h5>
-          <div class="fm">${esc(d.fmt)}</div>
-          ${d.i === 0 && d.ads ? `<div class="ad">📣 ${esc(d.ads.split(' · ')[0])}</div>` : ''}
-          <button class="st" style="--pc:${pc}" data-cst="${esc(c.id)}" data-i="${d.i}" title="Toca para avanzar el estado"><i></i>${st}</button>
+        <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de ${t} piezas publicadas</div><div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div></div>
+        <div class="acts"><button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="0">+ Agregar contenido</button><button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
+      <div class="cgrid">${[0, 1, 2, 3, 4].map(di => { const f = addDays(parse(c.semana), di), list = ps.filter(d => d.di === di);
+        return `<div class="cpz ${di === hoy ? 'today' : ''}">
+          <div class="dh"><b>${DIAS[di]}</b><span>${f.getDate()} ${MESES[f.getMonth()].slice(0, 3).toUpperCase()}</span></div>
+          ${list.map(d => { const st = estPz(c, d.k), pc = PIEZA.find(x => x.k === st).h;
+            return `<div class="pzc ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''} ${d.extra ? 'extra' : ''}">
+              <div class="et">${esc(d.etapa)}${d.sec ? ' · secundario' : ''}${d.editada ? ' · editado' : ''}</div>
+              <h5 data-copen="${esc(c.id)}">${esc(d.titulo)}</h5>
+              ${d.fmt ? `<div class="fm">${esc(d.fmt)}</div>` : ''}
+              ${d.k === '0' && d.ads ? `<div class="ad">📣 ${esc(d.ads.split(' · ')[0])}</div>` : ''}
+              <div class="pzr"><button class="st" style="--pc:${pc}" data-cst="${esc(c.id)}" data-k="${d.k}" title="Toca para avanzar el estado"><i></i>${st}</button><button class="edbtn" data-ced="${esc(c.id)}" data-k="${d.k}">✎ Editar</button></div>
+            </div>`; }).join('')}
+          <button class="addpz" data-cadd="${esc(c.id)}" data-di="${di}">+ Agregar</button>
         </div>`; }).join('')}</div>
     </div>`; }).join('');
 }
-async function avanzarPieza(id, i) {
+async function avanzarPieza(id, i) { // i = clave de la pieza
   const c = CAMPS.find(x => x.id === id); if (!c) return;
   const prev = Object.assign({}, c.contenido || {}), cur = prev[i] || 'Pendiente';
   const next = PIEZA[(PIEZA.findIndex(x => x.k === cur) + 1) % PIEZA.length].k;
   c.contenido = Object.assign({}, prev, { [i]: next });
   pintarContenidos(); pintarCal();
-  const b = document.querySelector(`[data-cst="${CSS.escape(id)}"][data-i="${i}"]`); if (b) b.classList.add('saving');
+  const b = document.querySelector(`[data-cst="${CSS.escape(id)}"][data-k="${i}"]`); if (b) b.classList.add('saving');
   try {
     const r = await api('POST', { accion: 'actualizar', campana: c, quien: USER }); if (!r || !r.ok) throw 0;
     const k = CAMPS.findIndex(x => x.id === id); if (k > -1 && r.campana) CAMPS[k] = r.campana;
-    toast(plan(c)[i].dia + ' · ' + next);
+    toast(((piezas(c).find(x => x.k === i) || {}).dia || '') + ' · ' + next);
   } catch (e) { c.contenido = prev; toast('No se pudo guardar el estado.'); }
   pintarContenidos(); pintarCal(); pintarStats();
 }
@@ -1353,11 +1402,74 @@ $('#cHoy').onclick = () => { cW = iso(monday(new Date())); pintarContenidos(); }
 $('#cFil').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { cFiltro = b.dataset.cf; pintarContenidos(); } });
 $('#cStrip').addEventListener('click', e => { const b = e.target.closest('[data-cw]'); if (b) { cW = b.dataset.cw; pintarContenidos(); } });
 $('#contenidos').addEventListener('click', e => {
-  const s = e.target.closest('[data-cst]'); if (s) { avanzarPieza(s.dataset.cst, +s.dataset.i); return; }
+  const s = e.target.closest('[data-cst]'); if (s) { avanzarPieza(s.dataset.cst, s.dataset.k); return; }
+  const ed = e.target.closest('[data-ced]'); if (ed) { abrirPieza(ed.dataset.ced, ed.dataset.k); return; }
+  const ad = e.target.closest('[data-cadd]'); if (ad) { abrirPieza(ad.dataset.cadd, null, +ad.dataset.di); return; }
   const o = e.target.closest('[data-copen]'); if (o) { const c = CAMPS.find(x => x.id === o.dataset.copen); abrirDrawer(o.dataset.copen, c && conContenido(c) ? 'cont' : 'camp'); return; }
   const cp = e.target.closest('[data-ccopy]'); if (cp) { const c = CAMPS.find(x => x.id === cp.dataset.ccopy); if (c) copiar(textoPlan(c)); return; }
   const rq = e.target.closest('[data-creq]'); if (rq) { const w = rq.dataset.creq, d = parse(w); rY = d.getFullYear(); rM = d.getMonth(); if (!SEL.includes(w)) toggleWeek(w); pintarPick(); $('#solicitar').scrollIntoView({ behavior: 'smooth' }); }
 });
+
+/* ================= EDITOR DE PIEZAS ================= */
+let PZ = null;
+const lineas = t => t.split('\n').map(x => x.replace(/^\s*[•\-*]\s*/, '').trim()).filter(Boolean);
+function abrirPieza(id, k, di) {
+  const c = (CUR && CUR.id === id) ? Object.assign({}, CAMPS.find(x => x.id === id) || {}, leerDrawer()) : CAMPS.find(x => x.id === id); if (!c) return;
+  const x = k ? piezas(c).find(p => p.k === k) : null;
+  PZ = { id, k: k || null };
+  $('#pzTit').textContent = x ? 'Editar contenido' : 'Agregar contenido';
+  $('#pzSub').textContent = ((c.principal || {}).nombre || 'Campaña') + ' · semana del ' + weekLabel(c.semana);
+  $('#pzDia').innerHTML = DIAS.map((d, i) => { const f = addDays(parse(c.semana), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
+  $('#pzDia').value = x ? x.di : (di >= 0 ? di : 0);
+  $('#pzFmt').value = x ? x.fmt : ''; $('#pzTitulo').value = x ? x.titulo : '';
+  $('#pzPuntos').value = x ? x.puntos.join('\n') : ''; $('#pzHooks').value = x ? x.hooks.join('\n') : '';
+  const del = $('#pzDel'); del.dataset.sure = '';
+  del.classList.toggle('hidden', !x || (x.auto && !x.editada));
+  del.textContent = x && x.auto ? 'Restaurar original' : 'Eliminar';
+  $('#pzm').classList.add('on'); $('#pzm').setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('#pzTitulo').focus(), 60);
+}
+function cerrarPieza() { $('#pzm').classList.remove('on'); $('#pzm').setAttribute('aria-hidden', 'true'); PZ = null; }
+async function cambiarPiezas(id, fn, msg) {
+  const src = CAMPS.find(x => x.id === id); if (!src) return false;
+  const c = JSON.parse(JSON.stringify(src)); fn(c);
+  try {
+    const r = await api('POST', { accion: 'actualizar', campana: c, quien: USER }); if (!r || !r.ok) throw 0;
+    const i = CAMPS.findIndex(x => x.id === id); CAMPS[i] = r.campana || c;
+    if (CUR && CUR.id === id) {
+      CUR.ediciones = JSON.parse(JSON.stringify(CAMPS[i].ediciones || {}));
+      CUR.extras = JSON.parse(JSON.stringify(CAMPS[i].extras || []));
+      CUR.contenido = Object.assign({}, CAMPS[i].contenido || {}, CUR.contenido || {});
+      if (!$('#dBody [data-pane=cont]').classList.contains('hidden')) pintarContenido();
+    }
+    pintarContenidos(); pintarCal(); pintarStats(); toast(msg); return true;
+  } catch (e) { toast('No se pudo guardar.'); return false; }
+}
+$('#pzForm').onsubmit = async e => {
+  e.preventDefault(); if (!PZ) return;
+  const v = { di: +$('#pzDia').value, fmt: $('#pzFmt').value.trim(), titulo: $('#pzTitulo').value.trim(), puntos: lineas($('#pzPuntos').value), hooks: lineas($('#pzHooks').value) };
+  if (!v.titulo) { toast('Ponle un título al contenido.'); return; }
+  const { id, k } = PZ, b = $('#pzSave'); b.disabled = true; b.textContent = 'Guardando…';
+  const ok = await cambiarPiezas(id, c => {
+    if (!k) c.extras = (c.extras || []).concat([Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, v)]);
+    else if (k[0] === 'x') c.extras = (c.extras || []).map(x => 'x' + x.id === k ? Object.assign({}, x, v) : x);
+    else c.ediciones = Object.assign({}, c.ediciones || {}, { [k]: v });
+  }, k ? 'Contenido actualizado' : 'Contenido agregado');
+  b.disabled = false; b.textContent = 'Guardar';
+  if (ok) cerrarPieza();
+};
+$('#pzDel').onclick = async () => {
+  const b = $('#pzDel'); if (!PZ || !PZ.k) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; return; }
+  const { id, k } = PZ, ex = k[0] === 'x';
+  const ok = await cambiarPiezas(id, c => {
+    if (ex) { c.extras = (c.extras || []).filter(x => 'x' + x.id !== k); if (c.contenido) delete c.contenido[k]; }
+    else { c.ediciones = Object.assign({}, c.ediciones || {}); delete c.ediciones[k]; }
+  }, ex ? 'Contenido eliminado' : 'Contenido restaurado al original');
+  if (ok) cerrarPieza();
+};
+$('#pzX').onclick = cerrarPieza; $('#pzCancel').onclick = cerrarPieza;
+$('#pzm').addEventListener('click', e => { if (e.target.id === 'pzm') cerrarPieza(); });
 
 /* ================= CALCULADORA RÁPIDA ================= */
 (function quick() {
