@@ -651,7 +651,7 @@ const ESTADOS = [
 const activa = c => c.estado !== 'Rechazada';
 const TASA_DEFECTO = 63;
 // Semana en construcción: solicitudes pausadas. Pon '' para quitarla.
-const OBRA = '2026-12-14';
+const OBRA = '';
 
 /* ================= UTILIDADES ================= */
 const $ = s => document.querySelector(s);
@@ -857,7 +857,7 @@ function pintarCal() {
     const isNow = w === nowW;
     return `<div class="week ${isNow ? 'now' : ''}">
       <div class="wl"><div><div class="wn">SEMANA ${i + 1}</div><div class="wd">${weekLabel(w)}</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w < nowW || w === OBRA ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w <= nowW || w === OBRA ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
       <div class="days">${w === OBRA ? obraHTML(list.length) : ''}${list.length ? list.map(cardHTML).join('') : (w === OBRA ? '' : `<div class="empty">${filtro === 'Todas' ? 'Sin campañas esta semana.' : 'Nada con estado “' + filtro + '”.'}</div>`)}</div>
     </div>`;
   }).join('');
@@ -1009,12 +1009,12 @@ function pintarPick() {
       <span class="tick">${gearMini()}</span>
       <div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div>
       <div class="c"><b style="color:#ffcf7a">En construcción</b> · solicitudes pausadas</div></div>`;
-    const past = w < nowW; const ya = CAMPS.find(c => c.semana === w && activa(c));
+    const past = w <= nowW; const ya = CAMPS.find(c => c.semana === w && activa(c));
     const rej = CAMPS.filter(c => c.semana === w && !activa(c)).length;
     return `<button type="button" class="wk ${SEL.includes(w) ? 'on' : ''} ${past ? 'past' : ''} ${ya ? 'taken' : ''}" data-w="${w}" ${ya ? `data-open="${esc(ya.id)}"` : ''} ${past ? 'disabled' : ''}>
       <span class="tick">${ya ? '●' : SEL.includes(w) ? '✓' : ''}</span>
       <div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div>
-      <div class="c">${ya ? `<span class="pill s-${estado(ya.estado).s}" style="padding:2px 8px"><i></i>${esc(ya.estado)}</span> ${esc((ya.principal || {}).nombre || '')}` : past ? 'Semana pasada' : rej ? 'Disponible · ' + rej + ' rechazada' + (rej > 1 ? 's' : '') : 'Disponible'}</div></button>`;
+      <div class="c">${ya ? `<span class="pill s-${estado(ya.estado).s}" style="padding:2px 8px"><i></i>${esc(ya.estado)}</span> ${esc((ya.principal || {}).nombre || '')}` : past ? (w === nowW ? 'Semana en curso · cerrada' : 'Semana pasada') : rej ? 'Disponible · ' + rej + ' rechazada' + (rej > 1 ? 's' : '') : 'Disponible'}</div></button>`;
   }).join('');
 }
 $('#rPrev').onclick = () => { rM--; if (rM < 0) { rM = 11; rY--; } pintarPick(); };
