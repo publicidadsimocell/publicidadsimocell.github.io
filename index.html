@@ -351,7 +351,30 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .cpz{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:210px;position:relative;transition:opacity .25s}
 .cpz:last-child{border-right:0}
 .cpz.today{background:linear-gradient(180deg,rgba(61,91,255,.12),transparent 70%)}
-.cpz.today::before{content:'HOY';position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--blue2)}
+.cpz .hoy{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--blue2)}
+.dbadge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;border:1px solid}
+.dbadge i{width:7px;height:7px;border-radius:50%;background:currentColor;position:relative}
+.dbadge i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:radar 1.6s ease-out infinite}
+.dbadge.pend{color:#ffb547;border-color:rgba(255,181,71,.4);background:rgba(255,181,71,.08)}
+.dbadge.late{color:#ff6b7a;border-color:rgba(255,92,108,.5);background:rgba(255,92,108,.1)}
+.dbadge.ok{color:#33d69f;border-color:rgba(51,214,159,.45);background:rgba(51,214,159,.1)}
+.dbadge.ok svg path{stroke-dasharray:16;stroke-dashoffset:0}
+@keyframes radar{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+.cpz.st-pend{box-shadow:inset 0 3px 0 rgba(255,181,71,.55)}
+.cpz.st-late{animation:latePulse 2.2s ease-in-out infinite}
+@keyframes latePulse{0%,100%{box-shadow:inset 0 3px 0 rgba(255,92,108,.6),inset 0 0 0 1px rgba(255,92,108,0)}50%{box-shadow:inset 0 3px 0 rgba(255,92,108,.9),inset 0 0 0 1px rgba(255,92,108,.45),inset 0 0 30px rgba(255,92,108,.12)}}
+.cpz.st-done{background:linear-gradient(180deg,rgba(51,214,159,.1),transparent 65%);box-shadow:inset 0 3px 0 rgba(51,214,159,.7);overflow:hidden}
+.cpz.st-done::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(51,214,159,.13),transparent);animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
+.cpz.justdone .dbadge.ok{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.cpz.justdone .dbadge.ok svg path{animation:draw .5s .15s ease-out both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes draw{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+.burst{position:absolute;left:58px;top:58px;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:6px;height:6px;border-radius:2px;background:#33d69f;animation:boom .8s ease-out forwards;transform:rotate(var(--a)) translateX(0)}
+.burst i:nth-child(3n){background:#7d93ff}.burst i:nth-child(3n+1){background:#ffcf7a}
+@keyframes boom{to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
+@media (prefers-reduced-motion:reduce){.cpz.st-late,.cpz.st-done::after,.dbadge i::after,.burst{animation:none!important;display:none}}
 .pzc{display:flex;flex-direction:column;gap:6px;transition:opacity .25s}
 .pzc + .pzc{border-top:1px dashed var(--line2);padding-top:12px;margin-top:4px}
 .pzc.extra .et{color:#ffcf7a}
@@ -1343,6 +1366,7 @@ $('#dBody').addEventListener('click', e => {
 
 /* ================= SECCIÓN CALENDARIO DE CONTENIDOS ================= */
 let cW = iso(monday(new Date())), cFiltro = 'Todas';
+const DIA_OK = new Map(); let DIA_OK_INIT = false;
 const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + piezas(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt ? d.fmt + ': ' : ''}${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + estPz(c, d.k)).join('\n\n');
 function pintarContenidos() {
   const nowW = iso(monday(new Date())), d0 = parse(cW), d4 = addDays(d0, 4);
@@ -1368,8 +1392,16 @@ function pintarContenidos() {
         <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de ${t} piezas publicadas</div><div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div></div>
         <div class="acts"><button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="0">+ Agregar contenido</button><button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
       <div class="cgrid">${[0, 1, 2, 3, 4].map(di => { const f = addDays(parse(c.semana), di), list = ps.filter(d => d.di === di);
-        return `<div class="cpz ${di === hoy ? 'today' : ''}">
-          <div class="dh"><b>${DIAS[di]}</b><span>${f.getDate()} ${MESES[f.getMonth()].slice(0, 3).toUpperCase()}</span></div>
+        const pend = list.filter(d => estPz(c, d.k) !== 'Publicado').length, done = list.length && !pend;
+        const t0 = new Date(); t0.setHours(0, 0, 0, 0); const late = pend && f < t0;
+        const key = c.id + '|' + di; if (done && !DIA_OK.has(key)) DIA_OK.set(key, DIA_OK_INIT ? Date.now() : 0); if (!done) DIA_OK.delete(key);
+        const nuevo = done && Date.now() - DIA_OK.get(key) < 1800;
+        const est = done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : '';
+        return `<div class="cpz ${di === hoy ? 'today' : ''} ${est} ${nuevo ? 'justdone' : ''}">
+          <div class="dh"><b>${DIAS[di]}</b><span>${f.getDate()} ${MESES[f.getMonth()].slice(0, 3).toUpperCase()}</span>${di === hoy ? '<em class="hoy">HOY</em>' : ''}</div>
+          ${done ? `<span class="dbadge ok"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Completado</span>${nuevo ? '<span class="burst">' + Array.from({ length: 10 }, (_, j) => `<i style="--a:${j * 36}deg;--d:${34 + (j % 3) * 10}px"></i>`).join('') + '</span>' : ''}`
+            : late ? `<span class="dbadge late"><i></i>Atrasado · ${pend} pendiente${pend > 1 ? 's' : ''}</span>`
+            : pend ? `<span class="dbadge pend"><i></i>${pend} pendiente${pend > 1 ? 's' : ''}</span>` : ''}
           ${list.map(d => { const st = estPz(c, d.k), pc = PIEZA.find(x => x.k === st).h;
             return `<div class="pzc ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''} ${d.extra ? 'extra' : ''}">
               <div class="et">${esc(d.etapa)}${d.sec ? ' · secundario' : ''}${d.editada ? ' · editado' : ''}</div>
@@ -1382,7 +1414,8 @@ function pintarContenidos() {
         </div>`; }).join('')}</div>
     </div>`; }).join('');
 }
-async function avanzarPieza(id, i) { // i = clave de la pieza
+async function avanzarPieza(id, i) {
+  DIA_OK_INIT = true; // i = clave de la pieza
   const c = CAMPS.find(x => x.id === id); if (!c) return;
   const prev = Object.assign({}, c.contenido || {}), cur = prev[i] || 'Pendiente';
   const next = PIEZA[(PIEZA.findIndex(x => x.k === cur) + 1) % PIEZA.length].k;
@@ -1431,6 +1464,7 @@ function abrirPieza(id, k, di) {
 }
 function cerrarPieza() { $('#pzm').classList.remove('on'); $('#pzm').setAttribute('aria-hidden', 'true'); PZ = null; }
 async function cambiarPiezas(id, fn, msg) {
+  DIA_OK_INIT = true;
   const src = CAMPS.find(x => x.id === id); if (!src) return false;
   const c = JSON.parse(JSON.stringify(src)); fn(c);
   try {
