@@ -141,7 +141,9 @@ section.blk{padding:110px 0 30px;position:relative}
 .weeks{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg2)}
 .week{display:grid;grid-template-columns:210px 1fr;border-bottom:1px solid var(--line);min-height:118px;transition:background .25s}
 .week:last-child{border-bottom:0}
-.week.now{background:linear-gradient(90deg,rgba(61,91,255,.09),transparent 60%)}
+.week.now{background:linear-gradient(90deg,rgba(61,91,255,.2),rgba(61,91,255,.04) 70%);box-shadow:inset 3px 0 0 var(--blue)}
+.week.now .wl .wd{color:#fff}.week.now .wl .tag{color:#9fb0ff}
+.week.now .wl .add{color:#fff;background:var(--blue);border:1px solid var(--blue);box-shadow:0 0 18px rgba(61,91,255,.45)}
 .week .wl{padding:18px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .week .wl .wn{font-family:var(--display);font-size:13px;color:var(--mute);letter-spacing:.05em}
 .week .wl .wd{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
@@ -823,7 +825,7 @@ function pintarFiltros() {
     const e = ESTADOS.find(x => x.k === k);
     return `<button class="chip ${filtro === k ? 'on' : ''}" data-f="${k}">${e ? `<span class="c" style="background:${e.c}"></span>` : ''}${k}<span class="k">${counts(k)}</span></button>`;
   }).join('');
-  $('#legend').innerHTML = ESTADOS.map(e => `<span><i style="background:${e.c}"></i>${e.k}</span>`).join('') + '<span style="margin-left:auto">La semana actual aparece resaltada</span>';
+  $('#legend').innerHTML = ESTADOS.map(e => `<span><i style="background:${e.c}"></i>${e.k}</span>`).join('') + '<span style="margin-left:auto">La próxima semana aparece resaltada</span>';
 }
 $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f; pintarCal(); });
 function cardHTML(c) {
@@ -854,10 +856,10 @@ function pintarCal() {
   const wk = weeksOfMonth(calY, calM);
   $('#weeks').innerHTML = wk.map((w, i) => {
     const list = CAMPS.filter(c => c.semana === w && (filtro === 'Todas' || c.estado === filtro));
-    const isNow = w === nowW;
+    const isNow = w === iso(addDays(parse(nowW), 7));
     return `<div class="week ${isNow ? 'now' : ''}">
       <div class="wl"><div><div class="wn">SEMANA ${i + 1}</div><div class="wd">${weekLabel(w)}</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● ESTA SEMANA</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w <= nowW || w === OBRA ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${isNow ? '<span class="tag">● PRÓXIMA · ABIERTA PARA SOLICITAR</span>' : ''}${CAMPS.some(c => c.semana === w && activa(c)) || w <= nowW || w === OBRA ? '' : `<button class="add" data-add="${w}">+ Solicitar</button>`}</div></div>
       <div class="days">${w === OBRA ? obraHTML(list.length) : ''}${list.length ? list.map(cardHTML).join('') : (w === OBRA ? '' : `<div class="empty">${filtro === 'Todas' ? 'Sin campañas esta semana.' : 'Nada con estado “' + filtro + '”.'}</div>`)}</div>
     </div>`;
   }).join('');
