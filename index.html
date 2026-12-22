@@ -27,6 +27,8 @@ body.mig .btn.blue:hover{background:#ff8f3d}
 body.mig .total{background:linear-gradient(135deg,#3a1d08,#120c08 70%);border-color:#7a3d14}
 body.mig .total::after{background:radial-gradient(circle,rgba(255,162,90,.35),transparent 70%)}
 body.mig .total small,body.mig .total .mono{color:#e8c3a4!important}
+body.mig .gate{background:radial-gradient(ellipse at 50% 30%,#3a1d08,var(--bg) 65%)}
+.gate,.gate .btn,.gate .chip,.gate img{transition:background .45s,color .3s,box-shadow .45s,filter .45s,opacity .5s}
 body.mig .ph{background:linear-gradient(160deg,#4a2510,#0c0806 70%);border-color:#7a3d14}
 body.mig .hero h1 .out{color:#4a2a16}
 body.mig .marquee .track span:nth-child(odd){color:#5a3a24}
@@ -520,6 +522,27 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 /* gate */
 .gate{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,#141a3a,var(--bg) 65%);display:grid;place-items:center;padding:24px;transition:opacity .5s}
 .gate.off{opacity:0;pointer-events:none}
+.gate::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(var(--brgb),.14) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--brgb),.14) 1px,transparent 1px);background-size:46px 46px;-webkit-mask:radial-gradient(ellipse at 50% 42%,#000 0,transparent 62%);mask:radial-gradient(ellipse at 50% 42%,#000 0,transparent 62%);opacity:.5}
+.gate::after{content:"";position:absolute;left:0;right:0;top:-20%;height:20%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(var(--brgb),.18),transparent);opacity:0}
+.gate .box{position:relative;z-index:1}
+.gate.build::before{animation:gridIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+.gate.build::after{animation:scan 1.5s .15s ease-in-out both}
+.gate.build .box > img{animation:logoIn 1s .15s cubic-bezier(.2,.8,.2,1) both}
+.gate.build .box > h2{animation:buildUp .6s .7s cubic-bezier(.2,.8,.2,1) both}
+.gate.build .box > p{animation:buildUp .6s .82s cubic-bezier(.2,.8,.2,1) both}
+.gate.build .people .chip{animation:chipIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.gate.build .people .chip:nth-child(1){animation-delay:.95s}.gate.build .people .chip:nth-child(2){animation-delay:1.05s}.gate.build .people .chip:nth-child(3){animation-delay:1.15s}.gate.build .people .chip:nth-child(4){animation-delay:1.25s}
+.gate.build #codigo{animation:fieldIn .6s 1.25s cubic-bezier(.2,.8,.2,1) both}
+.gate.build #gateForm .btn.blue{animation:buildUp .6s 1.42s cubic-bezier(.2,.8,.2,1) both}
+.gate.build #gateCancel{animation:buildUp .5s 1.55s ease both}
+@keyframes gridIn{0%{opacity:0;background-size:10px 10px}100%{opacity:.5;background-size:46px 46px}}
+@keyframes scan{0%{top:-20%;opacity:0}15%{opacity:1}100%{top:110%;opacity:0}}
+@keyframes logoIn{0%{opacity:0;clip-path:inset(0 100% 0 0);filter:blur(10px) drop-shadow(0 0 0 transparent);transform:scale(.94)}60%{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0) drop-shadow(0 0 40px rgba(var(--brgb),.9))}100%{opacity:1;clip-path:inset(0 0 0 0);filter:drop-shadow(0 0 22px rgba(var(--brgb),.55));transform:none}}
+@keyframes buildUp{0%{opacity:0;transform:translateY(16px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes chipIn{0%{opacity:0;transform:scale(.4) translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes fieldIn{0%{opacity:0;transform:scaleX(.08);border-color:var(--blue)}60%{opacity:1;transform:scaleX(1);border-color:var(--blue)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gate.build *,.gate.build::before,.gate.build::after{animation:none!important}}
+
 .gate .box{width:min(440px,100%);text-align:center}
 .gate img{width:min(340px,82%);filter:drop-shadow(0 0 22px rgba(var(--brgb),.55))}
 .gate h2{font-family:var(--display);font-size:22px;margin:26px 0 6px}
@@ -860,13 +883,14 @@ async function cargar() {
 function abrirGate(err, perfil) {
   const quien = perfil || USER;
   $('#gate').classList.remove('off');
-  aplicarTema();
   $('#gateErr').textContent = err || '';
   $('#gateMsg').textContent = perfil && perfil !== USER ? 'Escribe el PIN de ' + perfil + ' para cambiar de perfil.' : 'Elige tu perfil y escribe el código de acceso.';
   $('#gateCancel').classList.toggle('hidden', !CODE);
   $('#people').innerHTML = PERSONAS.map(p => `<button type="button" class="chip ${quien === p ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
   $('#otro').value = PERSONAS.includes(quien) ? '' : quien;
   $('#codigo').value = '';
+  aplicarTema();
+  const g = $('#gate'); g.classList.remove('build'); void g.offsetWidth; g.classList.add('build');
   if (err) sacudir();
   setTimeout(() => $('#codigo').focus(), 80);
 }
@@ -878,7 +902,7 @@ $('#codigo').addEventListener('input', () => { $('#gate .box').classList.remove(
 $('#gateCancel').onclick = () => { $('#gate').classList.add('off'); $('#gateErr').textContent = ''; aplicarTema(); };
 $('#people').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
-  $$('#people .chip').forEach(x => x.classList.toggle('on', x === b)); $('#otro').value = '';
+  $$('#people .chip').forEach(x => x.classList.toggle('on', x === b)); $('#otro').value = ''; aplicarTema();
 });
 function gateLoading(on, txt) {
   $('#gate').classList.toggle('loading', on);
@@ -913,7 +937,11 @@ $('#gateForm').addEventListener('submit', async e => {
   setTimeout(() => gateLoading(false), 600);
   if (DEMO) cargar();
 });
-function aplicarTema() { document.body.classList.toggle('mig', USER === 'MIGNITE' && $('#gate').classList.contains('off')); }
+function aplicarTema() {
+  const abierta = !$('#gate').classList.contains('off'), sel = $('#people .chip.on');
+  const quien = abierta ? (sel ? sel.dataset.p : '') : USER;
+  document.body.classList.toggle('mig', quien === 'MIGNITE');
+}
 function pintarUser() { aplicarTema(); $('#whoName').textContent = USER || '—'; $('#whoAv').textContent = (USER || '?').slice(0, 1).toUpperCase(); }
 const ROL = { Lewis: 'Propietario · Simocell', Cristina: 'Simocell', MIGNITE: 'Marketing partner' };
 function pintarMenu() {
