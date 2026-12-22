@@ -78,7 +78,7 @@ function fila_(c, historial) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.codigo !== CONFIG.CODIGO) return json_({ ok: false, error: 'codigo' });
-  return json_({ ok: true, campanas: leer_() });
+  return json_({ ok: true, campanas: leer_(), contenidos: leerCont_() });
 }
 
 function doPost(e) {
@@ -92,6 +92,8 @@ function doPost(e) {
     if (body.accion === 'crear') return json_(crear_(body.campanas || [], body.solicitante || ''));
     if (body.accion === 'actualizar') return json_(actualizar_(body.campana, body.quien || ''));
     if (body.accion === 'eliminar') return json_(eliminar_(body.id, body.quien || ''));
+    if (body.accion === 'contenido_guardar') return json_(guardarCont_(body.contenido, body.quien || ''));
+    if (body.accion === 'contenido_eliminar') return json_(eliminarCont_(body.id, body.quien || ''));
     return json_({ ok: false, error: 'accion' });
   } finally {
     lock.releaseLock();
@@ -230,3 +232,10 @@ function autorizar() {
   hoja_();
   Logger.log('Hoja lista. Cuota de correos restante hoy: ' + MailApp.getRemainingDailyQuota());
 }
+
+/* ===== Contenidos de la semana (independientes de las campañas, solo MIGNITE edita) ===== */
+var CONT_COLS = ['id', 'semana', 'dia', 'titulo', 'formato', 'plataforma', 'hora', 'detalles', 'estado', 'autor', 'actualizado', 'json'];
+function hojaCont_() { var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID); var sh = ss.getSheetByName('Contenidos'); if (!sh) { sh = ss.insertSheet('Contenidos'); sh.appendRow(CONT_COLS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, CONT_COLS.length).setFontWeight('bold').setBackground('#0a0b10').setFontColor('#ffffff'); } return sh; }
+function leerCont_() { var v = hojaCont_().getDataRange().getValues(), o = []; for (var i = 1; i < v.length; i++) { if (!v[i][0]) continue; try { o.push(JSON.parse(v[i][11])); } catch (e) {} } return o; }
+function guardarCont_(x, quien) { if (quien !== 'MIGNITE') return { ok: false, error: 'permiso' }; if (!x || !x.semana) return { ok: false, error: 'datos' }; var sh = hojaCont_(); if (!x.id) x.id = 'CT-' + new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 5); x.autor = quien; x.actualizado = new Date().toISOString(); var fila = [x.id, x.semana, x.dia, x.titulo || '', x.formato || '', x.plataforma || '', x.hora || '', (x.detalles || []).join(' | '), x.estado || 'Pendiente', quien, new Date(), JSON.stringify(x)]; var ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues(); for (var i = 1; i < ids.length; i++) { if (ids[i][0] === x.id) { sh.getRange(i + 1, 1, 1, fila.length).setValues([fila]); return { ok: true, contenido: x }; } } sh.appendRow(fila); return { ok: true, contenido: x }; }
+function eliminarCont_(id, quien) { if (quien !== 'MIGNITE') return { ok: false, error: 'permiso' }; var sh = hojaCont_(); var ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues(); for (var i = 1; i < ids.length; i++) { if (ids[i][0] === id) { sh.deleteRow(i + 1); return { ok: true }; } } return { ok: false, error: 'no_encontrado' }; }
