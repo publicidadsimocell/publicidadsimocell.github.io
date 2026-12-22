@@ -537,7 +537,8 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .gate.build #gateCancel{animation:buildUp .5s 1.55s ease both}
 @keyframes gridIn{0%{opacity:0;background-size:10px 10px}100%{opacity:.5;background-size:46px 46px}}
 @keyframes scan{0%{top:-20%;opacity:0}15%{opacity:1}100%{top:110%;opacity:0}}
-@keyframes logoIn{0%{opacity:0;clip-path:inset(0 100% 0 0);filter:blur(10px) drop-shadow(0 0 0 transparent);transform:scale(.94)}60%{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0) drop-shadow(0 0 40px rgba(var(--brgb),.9))}100%{opacity:1;clip-path:inset(0 0 0 0);filter:drop-shadow(0 0 22px rgba(var(--brgb),.55));transform:none}}
+@keyframes logoIn{0%{opacity:0;clip-path:inset(-80px 100% -80px -80px);filter:blur(10px) drop-shadow(0 0 0 rgba(var(--brgb),0));transform:scale(.94)}60%{opacity:1;clip-path:inset(-80px -80px -80px -80px);filter:blur(0) drop-shadow(0 0 40px rgba(var(--brgb),.9))}100%{opacity:1;clip-path:inset(-80px -80px -80px -80px);filter:blur(0) drop-shadow(0 0 22px rgba(var(--brgb),.55));transform:none}}
+.gate.build .box > img{animation-fill-mode:backwards}
 @keyframes buildUp{0%{opacity:0;transform:translateY(16px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes chipIn{0%{opacity:0;transform:scale(.4) translateY(10px)}100%{opacity:1;transform:none}}
 @keyframes fieldIn{0%{opacity:0;transform:scaleX(.08);border-color:var(--blue)}60%{opacity:1;transform:scaleX(1);border-color:var(--blue)}100%{opacity:1;transform:none}}
