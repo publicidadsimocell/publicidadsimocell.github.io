@@ -464,7 +464,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .cpend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #contenidos .monthnav{flex-wrap:wrap}#contenidos .monthnav h3{text-transform:none}
 @media (max-width:600px){#contenidos .monthnav h3{min-width:0!important;font-size:21px;flex:1}#cHoy{order:5}}
-@media (max-width:900px){.cgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.cpz{scroll-snap-align:start}.cbh .prog{width:100%}}
+@media (max-width:900px){.cgrid{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.cpz{scroll-snap-align:start}.cbh .prog{width:100%}}
 .cont-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .cont-head h4{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.01em}
 .cont-head p{color:var(--mute);font-size:13.5px}
@@ -1495,16 +1495,21 @@ function estadoDia(key, pend, done) {
   if (done && !DIA_OK.has(key)) DIA_OK.set(key, DIA_OK_INIT ? Date.now() : 0); if (!done) DIA_OK.delete(key);
   return done && Date.now() - DIA_OK.get(key) < 1800;
 }
-const agendaDe = w => CONT.filter(x => x.semana === w && +x.dia < 5);
+// Días que no se muestran en el calendario de contenidos (0 = lunes … 4 = viernes)
+const DIAS_OCULTOS = { '2026-12-21': [0] };
+const oculto = (w, di) => (DIAS_OCULTOS[w] || []).includes(+di);
+const diasVis = w => [0, 1, 2, 3, 4].filter(di => !oculto(w, di));
+const pzVis = c => piezas(c).filter(d => !oculto(c.semana, d.di));
+const agendaDe = w => CONT.filter(x => x.semana === w && +x.dia < 5 && !oculto(w, x.dia));
 function pintarContenidos() {
   const nowW = iso(monday(new Date())), d0 = parse(cW), d6 = addDays(d0, 4), mig = esMig();
   $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d6.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d6.getDate() + ' ' + MESES[d6.getMonth()].slice(0, 3) + ' ' + d6.getFullYear();
   const aprob = w => CAMPS.filter(c => c.semana === w && conContenido(c));
   const camps = aprob(cW), ag = agendaDe(cW);
-  const cuenta = k => ag.filter(x => k === 'Todas' || (x.estado || 'Pendiente') === k).length + camps.reduce((n, c) => n + piezas(c).filter(d => k === 'Todas' || estPz(c, d.k) === k).length, 0);
+  const cuenta = k => ag.filter(x => k === 'Todas' || (x.estado || 'Pendiente') === k).length + camps.reduce((n, c) => n + pzVis(c).filter(d => k === 'Todas' || estPz(c, d.k) === k).length, 0);
   $('#cFil').innerHTML = ['Todas'].concat(PIEZA.map(x => x.k)).map(k => { const p = PIEZA.find(x => x.k === k); return `<button class="chip ${cFiltro === k ? 'on' : ''}" data-cf="${k}">${p ? `<span class="c" style="background:${p.h}"></span>` : ''}${k}<span class="k">${cuenta(k)}</span></button>`; }).join('');
   const wk = weeksOfMonth(addDays(d0, 4).getFullYear(), addDays(d0, 4).getMonth());
-  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), a = agendaDe(w), tot = a.length + l.reduce((n, c) => n + totalPz(c), 0), pub = a.filter(x => x.estado === 'Publicado').length + l.reduce((n, c) => n + publicados(c), 0);
+  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), a = agendaDe(w), tot = a.length + l.reduce((n, c) => n + pzVis(c).length, 0), pub = a.filter(x => x.estado === 'Publicado').length + l.reduce((n, c) => n + pzVis(c).filter(d => estPz(c, d.k) === 'Publicado').length, 0);
     return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${tot ? pub + ' de ' + tot + ' publicados' : 'Sin contenidos'}</div></button>`; }).join('');
   const hoy = cW === nowW ? (new Date().getDay() + 6) % 7 : -1; // 5 y 6 = fin de semana, sin columna
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -1512,9 +1517,9 @@ function pintarContenidos() {
   /* ---- Agenda de la semana (contenidos de MIGNITE, independientes de las campañas) ---- */
   const agPub = ag.filter(x => x.estado === 'Publicado').length;
   const agenda = `<div class="agenda">
-    <div class="agh"><div><h4>Contenidos de la semana</h4><div class="sub">${ag.length ? agPub + ' de ' + ag.length + ' publicados · ' : ''}Lunes a viernes · independiente de las campañas</div></div>
-      <div class="acts">${ag.length ? '<button class="btn ghost sm" data-acopy="1">Copiar semana</button>' : ''}${mig ? '<button class="btn blue sm" data-aadd="' + Math.min(Math.max(hoy, 0), 4) + '">+ Agregar contenido</button>' : '<span class="ro-note">🔒 Solo MIGNITE agrega contenidos y cambia estados</span>'}</div></div>
-    ${DIAS7.map((dn, di) => { const f = addDays(d0, di), list = ag.filter(x => +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
+    <div class="agh"><div><h4>Contenidos de la semana</h4><div class="sub">${ag.length ? agPub + ' de ' + ag.length + ' publicados · ' : ''}${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'][diasVis(cW)[0]]} a viernes · independiente de las campañas</div></div>
+      <div class="acts">${ag.length ? '<button class="btn ghost sm" data-acopy="1">Copiar semana</button>' : ''}${mig ? '<button class="btn blue sm" data-aadd="' + (diasVis(cW).includes(hoy) ? hoy : diasVis(cW)[0]) + '">+ Agregar contenido</button>' : '<span class="ro-note">🔒 Solo MIGNITE agrega contenidos y cambia estados</span>'}</div></div>
+    ${diasVis(cW).map(di => { const dn = DIAS7[di], f = addDays(d0, di), list = ag.filter(x => +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
       const pend = list.filter(x => (x.estado || 'Pendiente') !== 'Publicado').length, done = list.length && !pend, late = pend && f < t0;
       const nuevo = estadoDia('AG|' + cW + '|' + di, pend, done);
       return `<div class="agd ${di === hoy ? 'today' : ''} ${di > 4 ? 'finde' : ''} ${done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : ''} ${nuevo ? 'justdone' : ''}">
@@ -1535,12 +1540,12 @@ function pintarContenidos() {
   if (!camps.length) {
     const pend = CAMPS.filter(c => c.semana === cW && activa(c) && !conContenido(c));
     campHTML = `<div class="csmall">${pend.length ? 'Hay campaña esta semana, pero todavía no está aprobada. Sus contenidos aparecen al marcarla como Aprobada.' + pend.map(c => ` <button class="btn ghost sm" data-copen="${esc(c.id)}">${esc((c.principal || {}).nombre || c.id)} · ${esc(c.estado)}</button>`).join('') : 'No hay campañas aprobadas esta semana.'}${!pend.length && cW > nowW ? ` <button class="btn ghost sm" data-creq="${cW}">Solicitar campaña <span class="arrow">→</span></button>` : ''}</div>`;
-  } else campHTML = camps.map(c => { const n = publicados(c), t = totalPz(c), p = c.principal || {}, ps = piezas(c);
+  } else campHTML = camps.map(c => { const ps = pzVis(c), t = ps.length, n = ps.filter(d => estPz(c, d.k) === 'Publicado').length, p = c.principal || {}, dv = diasVis(c.semana);
     return `<div class="cboard" data-cid="${esc(c.id)}">
       <div class="cbh"><div><h4>${esc(p.nombre || 'Campaña')}<span class="pill s-${estado(c.estado).s}"><i></i>${esc(c.estado)}</span></h4>
         <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de ${t} piezas publicadas</div><div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div></div>
-        <div class="acts">${mig ? `<button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="0">+ Agregar contenido</button>` : ''}<button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
-      <div class="cgrid">${[0, 1, 2, 3, 4].map(di => { const f = addDays(parse(c.semana), di), list = ps.filter(d => d.di === di);
+        <div class="acts">${mig ? `<button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="${dv[0]}">+ Agregar contenido</button>` : ''}<button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
+      <div class="cgrid" style="grid-template-columns:repeat(${dv.length},minmax(0,1fr))">${dv.map(di => { const f = addDays(parse(c.semana), di), list = ps.filter(d => d.di === di);
         const pend = list.filter(d => estPz(c, d.k) !== 'Publicado').length, done = list.length && !pend, late = pend && f < t0;
         const nuevo = estadoDia(c.id + '|' + di, pend, done);
         return `<div class="cpz ${di === hoy ? 'today' : ''} ${done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : ''} ${nuevo ? 'justdone' : ''}">
@@ -1603,8 +1608,8 @@ function abrirPieza(id, k, di) {
   PZ = { id, k: k || null };
   $('#pzTit').textContent = x ? 'Editar contenido' : 'Agregar contenido';
   $('#pzSub').textContent = ((c.principal || {}).nombre || 'Campaña') + ' · semana del ' + weekLabel(c.semana);
-  $('#pzDia').innerHTML = DIAS.map((d, i) => { const f = addDays(parse(c.semana), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
-  $('#pzDia').value = x ? x.di : (di >= 0 ? di : 0);
+  $('#pzDia').innerHTML = DIAS.map((d, i) => { if (oculto(c.semana, i) && !(x && x.di === i)) return ''; const f = addDays(parse(c.semana), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
+  $('#pzDia').value = x ? x.di : (di >= 0 ? di : diasVis(c.semana)[0]);
   $('#pzFmt').value = x ? x.fmt : ''; $('#pzTitulo').value = x ? x.titulo : '';
   $('#pzPuntos').value = x ? x.puntos.join('\n') : ''; $('#pzHooks').value = x ? x.hooks.join('\n') : '';
   const del = $('#pzDel'); del.dataset.sure = '';
@@ -1619,8 +1624,8 @@ function abrirAgenda(id, di) {
   $('#pzm').classList.add('agenda');
   $('#pzTit').textContent = x ? 'Editar contenido' : 'Agregar contenido';
   $('#pzSub').textContent = 'Contenidos de la semana del ' + weekLabel(cW);
-  $('#pzDia').innerHTML = DIAS7.map((d, i) => { const f = addDays(parse(cW), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
-  $('#pzDia').value = x ? x.dia : (di >= 0 ? di : 0);
+  $('#pzDia').innerHTML = DIAS7.map((d, i) => { if (oculto(cW, i) && !(x && +x.dia === i)) return ''; const f = addDays(parse(cW), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
+  $('#pzDia').value = x ? x.dia : (di >= 0 ? di : diasVis(cW)[0]);
   $('#pzFmt').value = x ? x.formato || '' : ''; $('#pzTitulo').value = x ? x.titulo || '' : '';
   $('#pzHora').value = x ? x.hora || '' : ''; $('#pzPlat').value = x ? x.plataforma || '' : '';
   $('#pzPuntos').value = x ? (x.detalles || []).join('\n') : ''; $('#pzHooks').value = '';
