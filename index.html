@@ -854,6 +854,7 @@ async function cargar() {
 /* ================= ACCESO ================= */
 function abrirGate(err) {
   $('#gate').classList.remove('off');
+  aplicarTema();
   $('#gateErr').textContent = err || '';
   $('#people').innerHTML = PERSONAS.map(p => `<button type="button" class="chip ${USER === p ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
   $('#otro').value = PERSONAS.includes(USER) ? '' : USER;
@@ -882,7 +883,7 @@ $('#gateForm').addEventListener('submit', async e => {
   else {
     try {
       const r = await fetch(API_URL + '?codigo=' + encodeURIComponent(code)).then(x => x.json());
-      ok = !!r.ok; if (ok) { $('#loadTxt').textContent = 'Cargando campañas…'; CAMPS = r.campanas || []; }
+      ok = !!r.ok; if (ok) { $('#loadTxt').textContent = 'Cargando campañas…'; CAMPS = r.campanas || []; CONT = r.contenidos || []; }
     } catch (err) { msg = 'No se pudo conectar. Revisa tu internet.'; }
   }
   await espera();
@@ -891,12 +892,13 @@ $('#gateForm').addEventListener('submit', async e => {
   store.set('sc_user', USER); try { sessionStorage.setItem('sc_code', CODE); } catch (e) {}
   $('#loadTxt').textContent = (USER === 'Cristina' ? '¡Bienvenida, ' : '¡Bienvenido, ') + USER + '!';
   await new Promise(r => setTimeout(r, 450));
-  pintarUser(); pintarTodo();
   $('#gate').classList.add('off');
+  pintarUser(); pintarTodo();
   setTimeout(() => gateLoading(false), 600);
   if (DEMO) cargar();
 });
-function pintarUser() { document.body.classList.toggle('mig', USER === 'MIGNITE'); $('#whoName').textContent = USER || '—'; $('#whoAv').textContent = (USER || '?').slice(0, 1).toUpperCase(); }
+function aplicarTema() { document.body.classList.toggle('mig', USER === 'MIGNITE' && $('#gate').classList.contains('off')); }
+function pintarUser() { aplicarTema(); $('#whoName').textContent = USER || '—'; $('#whoAv').textContent = (USER || '?').slice(0, 1).toUpperCase(); }
 const ROL = { Lewis: 'Propietario · Simocell', Cristina: 'Simocell', MIGNITE: 'Marketing partner' };
 function pintarMenu() {
   $('#whoList').innerHTML = PERSONAS.map(p => `<button class="wm ${USER === p ? 'on' : ''}" data-u="${p}"><span class="av">${p[0]}</span><span>${p}<small>${ROL[p]}</small></span>${USER === p ? '<span style="margin-left:auto;color:var(--blue2)">✓</span>' : ''}</button>`).join('');
@@ -1709,7 +1711,7 @@ function pintarTodo() {
 if (DEMO) $('#demoBar').classList.remove('hidden');
 else setInterval(() => { if (!CUR && !SEL.length && $('#gate').classList.contains('off') && document.visibilityState === 'visible') cargar(); }, 60000);
 pintarUser();
-if (!CODE) abrirGate(); else { $('#gate').classList.add('off'); cargar(); }
+if (!CODE) abrirGate(); else { $('#gate').classList.add('off'); aplicarTema(); cargar(); }
 pintarTodo();
 </script>
 </body>
