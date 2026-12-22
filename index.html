@@ -374,7 +374,48 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
 .burst i{position:absolute;width:6px;height:6px;border-radius:2px;background:#33d69f;animation:boom .8s ease-out forwards;transform:rotate(var(--a)) translateX(0)}
 .burst i:nth-child(3n){background:#7d93ff}.burst i:nth-child(3n+1){background:#ffcf7a}
 @keyframes boom{to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
-@media (prefers-reduced-motion:reduce){.cpz.st-late,.cpz.st-done::after,.dbadge i::after,.burst{animation:none!important;display:none}}
+@media (prefers-reduced-motion:reduce){.agd.st-late,.agd.st-done::after,.cpz.st-late,.cpz.st-done::after,.dbadge i::after,.burst{animation:none!important;display:none}}
+.agenda{border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);margin-bottom:22px;overflow:hidden}
+.agh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}
+.agh h4{font-family:var(--display);font-size:20px;font-weight:600}
+.agh .sub{color:var(--mute);font-size:13px;margin-top:3px}
+.agh .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ro-note{font-size:12px;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:6px 12px}
+.agd{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line);position:relative;transition:background .3s}
+.agd:last-child{border-bottom:0}
+.agd .al{padding:14px 18px;display:flex;flex-direction:column;gap:7px;border-right:1px solid var(--line)}
+.agd .al .dn{display:flex;align-items:baseline;gap:8px}.agd .al .dn b{font-family:var(--display);font-size:22px}.agd .al .dn span{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.agd .al .hoy{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--blue2)}
+.agd .ar{padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.agd.today{background:linear-gradient(90deg,rgba(61,91,255,.1),transparent 60%)}
+.agd.finde .al .dn b{color:var(--mute)}
+.agd.st-pend{box-shadow:inset 3px 0 0 rgba(255,181,71,.6)}
+.agd.st-late{animation:latePulseA 2.2s ease-in-out infinite}
+@keyframes latePulseA{0%,100%{box-shadow:inset 3px 0 0 rgba(255,92,108,.6)}50%{box-shadow:inset 3px 0 0 rgba(255,92,108,.95),inset 0 0 40px rgba(255,92,108,.1)}}
+.agd.st-done{background:linear-gradient(90deg,rgba(51,214,159,.1),transparent 60%);box-shadow:inset 3px 0 0 rgba(51,214,159,.75);overflow:hidden}
+.agd.st-done::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(51,214,159,.1),transparent);animation:sheen 5s ease-in-out infinite;pointer-events:none}
+.agd.justdone .dbadge.ok{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.agd.justdone .dbadge.ok svg path{animation:draw .5s .15s ease-out both}
+.agd .burst{left:70px;top:64px}
+.agi{flex:1 1 240px;max-width:360px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:6px;transition:opacity .25s}
+.agi.dim{opacity:.28}
+.agi .tg{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--blue2);text-transform:uppercase}
+.agi .tg span+span::before{content:'· ';color:var(--dim)}
+.agi h5{font-size:14.5px;font-weight:600;line-height:1.3}
+.agi ul{margin:0;padding-left:16px;color:var(--mute);font-size:12.5px;line-height:1.45}
+.agi .st{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12px;font-family:inherit;border:1px solid var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);cursor:pointer;transition:transform .15s}
+.agi .st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.agi .st:active{transform:scale(.95)}
+.st.ro,.agi .st.ro{cursor:default}
+.agempty{color:var(--dim);font-size:13px;align-self:center}
+.agadd{flex:0 0 auto;min-width:120px;background:none;border:1px dashed var(--line2);color:var(--dim);border-radius:14px;padding:10px 14px;font-size:12.5px;cursor:pointer;transition:.2s}
+.agadd:hover{color:var(--ink);border-color:var(--blue);background:rgba(61,91,255,.08)}
+.csub{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);margin:4px 0 12px;text-transform:uppercase}
+.csmall{color:var(--dim);font-size:13px;padding:6px 2px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pz.ro button{cursor:not-allowed;opacity:.7}
+.pzm:not(.agenda) .agf{display:none}
+.pzm.agenda .cpf{display:none}
+@media (max-width:700px){.agd{grid-template-columns:1fr}.agd .al{border-right:0;flex-direction:row;align-items:center;flex-wrap:wrap;padding-bottom:4px}.agi{max-width:none}.agd .burst{left:40px;top:30px}}
 .pzc{display:flex;flex-direction:column;gap:6px;transition:opacity .25s}
 .pzc + .pzc{border-top:1px dashed var(--line2);padding-top:12px;margin-top:4px}
 .pzc.extra .et{color:#ffcf7a}
@@ -580,7 +621,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <div class="sh">
       <span class="num">02</span>
       <h2>Calendario de <em>contenidos</em></h2>
-      <p>Todas las piezas de las campañas aprobadas, día por día. Toca el estado de una pieza para avanzarlo; se guarda al momento.</p>
+      <p>La semana desglosada de lunes a domingo, con los contenidos de cada día y los de las campañas aprobadas. Desde el perfil MIGNITE se agregan contenidos y se cambian los estados.</p>
     </div>
     <div class="calbar">
       <div class="monthnav">
@@ -668,9 +709,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
   <div class="pzf">
     <label>Día<select class="inp" id="pzDia"></select></label>
     <label>Formato<input class="inp" id="pzFmt" list="pzFmts" placeholder="Reel, historia, carrusel…"></label>
+    <label class="agf">Hora · opcional<input class="inp" id="pzHora" type="time"></label>
+    <label class="agf">Plataforma<select class="inp" id="pzPlat"><option value="">—</option><option>Instagram</option><option>Instagram Stories</option><option>TikTok</option><option>Facebook</option><option>Instagram + Facebook</option><option>Todas</option></select></label>
     <label class="full">Título<input class="inp" id="pzTitulo" placeholder="Ej. Unboxing del Galaxy S26 Ultra"></label>
     <label class="full">Detalles · uno por línea<textarea class="inp" id="pzPuntos" rows="5" placeholder="Qué debe llevar la pieza"></textarea></label>
-    <label class="full">Hooks · opcional, uno por línea<textarea class="inp" id="pzHooks" rows="2"></textarea></label>
+    <label class="full cpf">Hooks · opcional, uno por línea<textarea class="inp" id="pzHooks" rows="2"></textarea></label>
   </div>
   <div class="pzact"><button type="button" class="btn ghost sm hidden" id="pzDel">Eliminar</button><span style="flex:1"></span><button type="button" class="btn ghost sm" id="pzCancel">Cancelar</button><button class="btn blue sm" id="pzSave">Guardar</button></div>
 </form></div>
@@ -742,6 +785,9 @@ async function copiar(t) {
 
 /* ================= DATOS ================= */
 let USER = store.get('sc_user', '');
+let CONT = [];
+const esMig = () => USER === 'MIGNITE';
+const DIAS7 = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 let CODE = (() => { try { return sessionStorage.getItem('sc_code') || ''; } catch (e) { return ''; } })();
 let CAMPS = [];
 const DEMO = !API_URL;
@@ -757,7 +803,16 @@ async function api(method, payload) {
 }
 function demoApi(method, p) {
   let all = store.get('sc_demo', []);
-  if (method === 'GET') return { ok: true, campanas: all };
+  if (method === 'GET') return { ok: true, campanas: all, contenidos: store.get('sc_demo_cont', []) };
+  if (p.accion === 'contenido_guardar' || p.accion === 'contenido_eliminar') {
+    if (p.quien !== 'MIGNITE') return { ok: false, error: 'permiso' };
+    let l = store.get('sc_demo_cont', []);
+    if (p.accion === 'contenido_eliminar') { store.set('sc_demo_cont', l.filter(x => x.id !== p.id)); return { ok: true }; }
+    const x = Object.assign({}, p.contenido); if (!x.id) x.id = 'CT-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    x.autor = p.quien; x.actualizado = new Date().toISOString();
+    const i = l.findIndex(y => y.id === x.id); if (i > -1) l[i] = x; else l.push(x);
+    store.set('sc_demo_cont', l); return { ok: true, contenido: x };
+  }
   if (p.accion === 'crear') {
     const occ = p.campanas.filter(c => all.some(x => x.semana === c.semana && x.estado !== 'Rechazada')).map(c => c.semana);
     if (occ.length) return { ok: false, error: 'semana_ocupada', semanas: occ };
@@ -781,6 +836,7 @@ async function cargar() {
     const r = await api('GET');
     if (!r.ok) { if (r.error === 'codigo') { abrirGate('Código incorrecto.'); } return; }
     CAMPS = r.campanas || [];
+    CONT = r.contenidos || [];
   } catch (e) { toast('No se pudo conectar. Revisa tu internet.'); }
   pintarTodo();
 }
@@ -838,7 +894,7 @@ function pintarMenu() {
 $('#whoBtn').addEventListener('click', e => { e.stopPropagation(); pintarMenu(); $('#whoMenu').classList.toggle('on'); });
 $('#whoList').addEventListener('click', e => {
   const b = e.target.closest('[data-u]'); if (!b) return;
-  USER = b.dataset.u; store.set('sc_user', USER); pintarUser(); resumen(); $('#whoMenu').classList.remove('on'); toast('Ahora estás como ' + USER);
+  USER = b.dataset.u; store.set('sc_user', USER); pintarUser(); resumen(); pintarContenidos(); if (CUR && !$('#dBody [data-pane=cont]').classList.contains('hidden')) pintarContenido(); $('#whoMenu').classList.remove('on'); toast('Ahora estás como ' + USER);
 });
 $('#whoCode').onclick = () => { $('#whoMenu').classList.remove('on'); abrirGate(); };
 document.addEventListener('click', e => { if (!e.target.closest('.whowrap')) $('#whoMenu').classList.remove('on'); });
@@ -1327,18 +1383,18 @@ function pintarContenido() {
   const pl = piezas(c), t = pl.length, n = pl.filter(d => CUR.contenido[d.k] === 'Publicado').length;
   $('#dBody [data-pane=cont]').innerHTML = `
     <div class="cont-head"><div><h4>Semana del ${weekLabel(c.semana)}</h4><p>${esc((c.principal || {}).nombre || '')}${c.secundario ? ' + ' + esc(c.secundario.nombre) : ''} · ${n} de ${t} piezas publicadas</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn blue sm" id="addCont">+ Agregar contenido</button><button class="btn ghost sm" id="copyCont">Copiar calendario</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${esMig() ? '<button class="btn blue sm" id="addCont">+ Agregar contenido</button>' : ''}<button class="btn ghost sm" id="copyCont">Copiar calendario</button></div></div>
     <div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div>
     ${pl.map(d => { const st = CUR.contenido[d.k] || 'Pendiente'; return `<div class="cday">
       <div class="dd"><b>${d.dia}</b><span>${d.fecha.toUpperCase()}</span><em>${esc(d.etapa)}</em>${d.editada ? '<em style="color:#ffcf7a">Editado</em>' : ''}</div>
       ${mockHTML(d, c)}
-      <div><div class="edrow"><h5>${esc(d.titulo)}</h5><button type="button" class="edbtn" data-ped="${d.k}">✎ Editar</button></div><div class="fmt">${esc(d.fmt)}</div>
+      <div><div class="edrow"><h5>${esc(d.titulo)}</h5>${esMig() ? `<button type="button" class="edbtn" data-ped="${d.k}">✎ Editar</button>` : ''}</div><div class="fmt">${esc(d.fmt)}</div>
         <ul>${d.puntos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${d.hooks.length ? `<div class="hooks"><small>IDEAS DE HOOK · TOCA PARA COPIAR</small>${d.hooks.map(h => `<div data-hook="${esc(h)}">“${esc(h)}”</div>`).join('')}</div>` : ''}
         ${d.ads ? `<div class="adtag">Meta Ads · ${esc(d.ads)}</div>` : ''}
-        <div class="pz" data-pz="${d.k}">${PIEZA.map(x => `<button type="button" data-v="${x.k}" class="${st === x.k ? 'on' : ''}" style="${st === x.k ? 'background:' + x.h : ''}">${x.k}</button>`).join('')}</div>
+        <div class="pz ${esMig() ? '' : 'ro'}" data-pz="${d.k}">${PIEZA.map(x => `<button type="button" data-v="${x.k}" class="${st === x.k ? 'on' : ''}" style="${st === x.k ? 'background:' + x.h : ''}">${x.k}</button>`).join('')}</div>
       </div></div>`; }).join('')}
-    <p class="note">El plan se arma con los datos de la campaña. Si cambias productos, precio u oferta en la pestaña Campaña, se actualiza solo. Puedes editar cualquier pieza o agregar más; eso se guarda al momento. Los estados que cambies aquí se guardan con «Guardar cambios».</p>`;
+    <p class="note">El plan se arma con los datos de la campaña. Si cambias productos, precio u oferta en la pestaña Campaña, se actualiza solo. MIGNITE puede editar cualquier pieza o agregar más; eso se guarda al momento. Los estados que cambies aquí se guardan con «Guardar cambios».</p>`;
 }
 function pintarTabs() {
   const ok = conContenido(CUR); const t = $('#tabCont');
@@ -1354,6 +1410,7 @@ function verPane(k) {
 $('.dtabs').addEventListener('click', e => { const b = e.target.closest('.dtab'); if (b && !b.disabled) verPane(b.dataset.tab); });
 $('#dBody').addEventListener('click', e => {
   const z = e.target.closest('[data-pz] [data-v]');
+  if (z && !esMig()) { toast('Solo el perfil MIGNITE puede cambiar el estado de los contenidos.'); return; }
   if (z) { CUR.contenido = CUR.contenido || {}; CUR.contenido[z.closest('[data-pz]').dataset.pz] = z.dataset.v; pintarContenido(); return; }
   const h = e.target.closest('[data-hook]'); if (h) { copiar(h.dataset.hook); return; }
   const pe = e.target.closest('[data-ped]'); if (pe) { abrirPieza(CUR.id, pe.dataset.ped); return; }
@@ -1367,52 +1424,81 @@ $('#dBody').addEventListener('click', e => {
 /* ================= SECCIÓN CALENDARIO DE CONTENIDOS ================= */
 let cW = iso(monday(new Date())), cFiltro = 'Todas';
 const DIA_OK = new Map(); let DIA_OK_INIT = false;
+const textoAgenda = w => `*CONTENIDOS DE LA SEMANA · SIMOCELL*\nSemana del ${weekLabel(w)}\n\n` + [0, 1, 2, 3, 4, 5, 6].map(di => { const l = CONT.filter(x => x.semana === w && +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99')); if (!l.length) return ''; const f = addDays(parse(w), di); return `*${DIAS7[di]} ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}*\n` + l.map(x => `• ${x.hora ? x.hora + ' · ' : ''}${x.formato ? x.formato + ': ' : ''}${x.titulo}${x.plataforma ? ' (' + x.plataforma + ')' : ''} — ${x.estado || 'Pendiente'}` + (x.detalles || []).map(d => '\n   – ' + d).join('')).join('\n'); }).filter(Boolean).join('\n\n');
 const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + piezas(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt ? d.fmt + ': ' : ''}${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + estPz(c, d.k)).join('\n\n');
+function badgeDia(pend, done, late, nuevo) {
+  return done ? `<span class="dbadge ok"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Completado</span>${nuevo ? '<span class="burst">' + Array.from({ length: 10 }, (_, j) => `<i style="--a:${j * 36}deg;--d:${34 + (j % 3) * 10}px"></i>`).join('') + '</span>' : ''}`
+    : late ? `<span class="dbadge late"><i></i>Atrasado · ${pend} pendiente${pend > 1 ? 's' : ''}</span>`
+    : pend ? `<span class="dbadge pend"><i></i>${pend} pendiente${pend > 1 ? 's' : ''}</span>` : '';
+}
+function estadoDia(key, pend, done) {
+  if (done && !DIA_OK.has(key)) DIA_OK.set(key, DIA_OK_INIT ? Date.now() : 0); if (!done) DIA_OK.delete(key);
+  return done && Date.now() - DIA_OK.get(key) < 1800;
+}
+const agendaDe = w => CONT.filter(x => x.semana === w);
 function pintarContenidos() {
-  const nowW = iso(monday(new Date())), d0 = parse(cW), d4 = addDays(d0, 4);
-  $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d4.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d4.getDate() + ' ' + MESES[d4.getMonth()].slice(0, 3) + ' ' + d4.getFullYear();
+  const nowW = iso(monday(new Date())), d0 = parse(cW), d6 = addDays(d0, 6), mig = esMig();
+  $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d6.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d6.getDate() + ' ' + MESES[d6.getMonth()].slice(0, 3) + ' ' + d6.getFullYear();
   const aprob = w => CAMPS.filter(c => c.semana === w && conContenido(c));
-  const camps = aprob(cW);
-  const cuenta = k => camps.reduce((n, c) => n + piezas(c).filter(d => k === 'Todas' || estPz(c, d.k) === k).length, 0);
+  const camps = aprob(cW), ag = agendaDe(cW);
+  const cuenta = k => ag.filter(x => k === 'Todas' || (x.estado || 'Pendiente') === k).length + camps.reduce((n, c) => n + piezas(c).filter(d => k === 'Todas' || estPz(c, d.k) === k).length, 0);
   $('#cFil').innerHTML = ['Todas'].concat(PIEZA.map(x => x.k)).map(k => { const p = PIEZA.find(x => x.k === k); return `<button class="chip ${cFiltro === k ? 'on' : ''}" data-cf="${k}">${p ? `<span class="c" style="background:${p.h}"></span>` : ''}${k}<span class="k">${cuenta(k)}</span></button>`; }).join('');
-  const wk = weeksOfMonth(d4.getFullYear(), d4.getMonth());
-  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), tot = l.reduce((n, c) => n + totalPz(c), 0), pub = l.reduce((n, c) => n + publicados(c), 0);
-    return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${w === OBRA ? 'En construcción' : tot ? pub + ' de ' + tot + ' publicadas' : 'Sin contenidos'}</div></button>`; }).join('');
-  const hoy = cW === nowW ? new Date().getDay() - 1 : -1;
+  const wk = weeksOfMonth(addDays(d0, 4).getFullYear(), addDays(d0, 4).getMonth());
+  $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), a = agendaDe(w), tot = a.length + l.reduce((n, c) => n + totalPz(c), 0), pub = a.filter(x => x.estado === 'Publicado').length + l.reduce((n, c) => n + publicados(c), 0);
+    return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${tot ? pub + ' de ' + tot + ' publicados' : 'Sin contenidos'}</div></button>`; }).join('');
+  const hoy = cW === nowW ? (new Date().getDay() + 6) % 7 : -1;
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+
+  /* ---- Agenda de la semana (contenidos de MIGNITE, independientes de las campañas) ---- */
+  const agPub = ag.filter(x => x.estado === 'Publicado').length;
+  const agenda = `<div class="agenda">
+    <div class="agh"><div><h4>Contenidos de la semana</h4><div class="sub">${ag.length ? agPub + ' de ' + ag.length + ' publicados · ' : ''}Lunes a domingo · independiente de las campañas</div></div>
+      <div class="acts">${ag.length ? '<button class="btn ghost sm" data-acopy="1">Copiar semana</button>' : ''}${mig ? '<button class="btn blue sm" data-aadd="' + Math.max(hoy, 0) + '">+ Agregar contenido</button>' : '<span class="ro-note">🔒 Solo MIGNITE agrega contenidos y cambia estados</span>'}</div></div>
+    ${DIAS7.map((dn, di) => { const f = addDays(d0, di), list = ag.filter(x => +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
+      const pend = list.filter(x => (x.estado || 'Pendiente') !== 'Publicado').length, done = list.length && !pend, late = pend && f < t0;
+      const nuevo = estadoDia('AG|' + cW + '|' + di, pend, done);
+      return `<div class="agd ${di === hoy ? 'today' : ''} ${di > 4 ? 'finde' : ''} ${done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : ''} ${nuevo ? 'justdone' : ''}">
+        <div class="al"><div class="dn"><b>${dn}</b><span>${f.getDate()} ${MESES[f.getMonth()].slice(0, 3).toUpperCase()}</span>${di === hoy ? '<em class="hoy">HOY</em>' : ''}</div>${badgeDia(pend, done, late, nuevo)}</div>
+        <div class="ar">${list.map(x => { const st = x.estado || 'Pendiente', pc = PIEZA.find(p => p.k === st).h, tags = [x.hora, x.formato, x.plataforma].filter(Boolean);
+          return `<div class="agi ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''}">
+            ${tags.length ? `<div class="tg">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+            <h5>${esc(x.titulo)}</h5>
+            ${(x.detalles || []).length ? `<ul>${x.detalles.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+            <div class="pzr"><button class="st ${mig ? '' : 'ro'}" style="--pc:${pc}" ${mig ? `data-ast="${esc(x.id)}" title="Toca para avanzar el estado"` : ''}><i></i>${st}</button>${mig ? `<button class="edbtn" data-aed="${esc(x.id)}">✎ Editar</button>` : ''}</div>
+          </div>`; }).join('') || (mig ? '' : '<span class="agempty">Sin contenidos</span>')}
+          ${mig ? `<button class="agadd" data-aadd="${di}">+ Agregar</button>` : ''}</div>
+      </div>`; }).join('')}
+  </div>`;
+
+  /* ---- Contenidos de campañas aprobadas ---- */
+  let campHTML;
   if (!camps.length) {
     const pend = CAMPS.filter(c => c.semana === cW && activa(c) && !conContenido(c));
-    $('#cBoard').innerHTML = cW === OBRA ? obraHTML(0) : `<div class="cempty"><b>${pend.length ? 'Todavía no hay contenidos aprobados' : 'No hay campañas esta semana'}</b>
-      <span>${pend.length ? 'El calendario de contenidos aparece cuando la campaña se marca como Aprobada.' : 'Cuando se apruebe una campaña para esta semana, sus piezas aparecerán aquí.'}</span>
-      ${pend.length ? `<div class="cpend">${pend.map(c => `<button class="btn ghost sm" data-copen="${esc(c.id)}"><span class="pill s-${estado(c.estado).s}" style="padding:2px 8px"><i></i>${esc(c.estado)}</span> ${esc((c.principal || {}).nombre || c.id)}</button>`).join('')}</div>` : (cW > nowW && cW !== OBRA ? `<button class="btn blue sm" data-creq="${cW}">Solicitar campaña para esta semana <span class="arrow">→</span></button>` : '')}</div>`;
-    return;
-  }
-  $('#cBoard').innerHTML = camps.map(c => { const n = publicados(c), t = totalPz(c), p = c.principal || {}, ps = piezas(c);
+    campHTML = `<div class="csmall">${pend.length ? 'Hay campaña esta semana, pero todavía no está aprobada. Sus contenidos aparecen al marcarla como Aprobada.' + pend.map(c => ` <button class="btn ghost sm" data-copen="${esc(c.id)}">${esc((c.principal || {}).nombre || c.id)} · ${esc(c.estado)}</button>`).join('') : 'No hay campañas aprobadas esta semana.'}${!pend.length && cW > nowW ? ` <button class="btn ghost sm" data-creq="${cW}">Solicitar campaña <span class="arrow">→</span></button>` : ''}</div>`;
+  } else campHTML = camps.map(c => { const n = publicados(c), t = totalPz(c), p = c.principal || {}, ps = piezas(c);
     return `<div class="cboard" data-cid="${esc(c.id)}">
       <div class="cbh"><div><h4>${esc(p.nombre || 'Campaña')}<span class="pill s-${estado(c.estado).s}"><i></i>${esc(c.estado)}</span></h4>
         <div class="sub">${c.secundario ? '+ ' + esc(c.secundario.nombre) + ' · ' : ''}${n} de ${t} piezas publicadas</div><div class="prog"><i style="width:${t ? n / t * 100 : 0}%"></i></div></div>
-        <div class="acts"><button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="0">+ Agregar contenido</button><button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
+        <div class="acts">${mig ? `<button class="btn blue sm" data-cadd="${esc(c.id)}" data-di="0">+ Agregar contenido</button>` : ''}<button class="btn ghost sm" data-ccopy="${esc(c.id)}">Copiar semana</button><button class="btn ghost sm" data-copen="${esc(c.id)}">Ver guion completo</button></div></div>
       <div class="cgrid">${[0, 1, 2, 3, 4].map(di => { const f = addDays(parse(c.semana), di), list = ps.filter(d => d.di === di);
-        const pend = list.filter(d => estPz(c, d.k) !== 'Publicado').length, done = list.length && !pend;
-        const t0 = new Date(); t0.setHours(0, 0, 0, 0); const late = pend && f < t0;
-        const key = c.id + '|' + di; if (done && !DIA_OK.has(key)) DIA_OK.set(key, DIA_OK_INIT ? Date.now() : 0); if (!done) DIA_OK.delete(key);
-        const nuevo = done && Date.now() - DIA_OK.get(key) < 1800;
-        const est = done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : '';
-        return `<div class="cpz ${di === hoy ? 'today' : ''} ${est} ${nuevo ? 'justdone' : ''}">
+        const pend = list.filter(d => estPz(c, d.k) !== 'Publicado').length, done = list.length && !pend, late = pend && f < t0;
+        const nuevo = estadoDia(c.id + '|' + di, pend, done);
+        return `<div class="cpz ${di === hoy ? 'today' : ''} ${done ? 'st-done' : late ? 'st-late' : pend ? 'st-pend' : ''} ${nuevo ? 'justdone' : ''}">
           <div class="dh"><b>${DIAS[di]}</b><span>${f.getDate()} ${MESES[f.getMonth()].slice(0, 3).toUpperCase()}</span>${di === hoy ? '<em class="hoy">HOY</em>' : ''}</div>
-          ${done ? `<span class="dbadge ok"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Completado</span>${nuevo ? '<span class="burst">' + Array.from({ length: 10 }, (_, j) => `<i style="--a:${j * 36}deg;--d:${34 + (j % 3) * 10}px"></i>`).join('') + '</span>' : ''}`
-            : late ? `<span class="dbadge late"><i></i>Atrasado · ${pend} pendiente${pend > 1 ? 's' : ''}</span>`
-            : pend ? `<span class="dbadge pend"><i></i>${pend} pendiente${pend > 1 ? 's' : ''}</span>` : ''}
+          ${badgeDia(pend, done, late, nuevo)}
           ${list.map(d => { const st = estPz(c, d.k), pc = PIEZA.find(x => x.k === st).h;
             return `<div class="pzc ${cFiltro !== 'Todas' && cFiltro !== st ? 'dim' : ''} ${d.extra ? 'extra' : ''}">
               <div class="et">${esc(d.etapa)}${d.sec ? ' · secundario' : ''}${d.editada ? ' · editado' : ''}</div>
               <h5 data-copen="${esc(c.id)}">${esc(d.titulo)}</h5>
               ${d.fmt ? `<div class="fm">${esc(d.fmt)}</div>` : ''}
               ${d.k === '0' && d.ads ? `<div class="ad">📣 ${esc(d.ads.split(' · ')[0])}</div>` : ''}
-              <div class="pzr"><button class="st" style="--pc:${pc}" data-cst="${esc(c.id)}" data-k="${d.k}" title="Toca para avanzar el estado"><i></i>${st}</button><button class="edbtn" data-ced="${esc(c.id)}" data-k="${d.k}">✎ Editar</button></div>
+              <div class="pzr"><button class="st ${mig ? '' : 'ro'}" style="--pc:${pc}" ${mig ? `data-cst="${esc(c.id)}" data-k="${d.k}" title="Toca para avanzar el estado"` : ''}><i></i>${st}</button>${mig ? `<button class="edbtn" data-ced="${esc(c.id)}" data-k="${d.k}">✎ Editar</button>` : ''}</div>
             </div>`; }).join('')}
-          <button class="addpz" data-cadd="${esc(c.id)}" data-di="${di}">+ Agregar</button>
+          ${mig ? `<button class="addpz" data-cadd="${esc(c.id)}" data-di="${di}">+ Agregar</button>` : ''}
         </div>`; }).join('')}</div>
     </div>`; }).join('');
+
+  $('#cBoard').innerHTML = agenda + `<div class="csub">Contenidos de campañas</div>` + campHTML;
 }
 async function avanzarPieza(id, i) {
   DIA_OK_INIT = true; // i = clave de la pieza
@@ -1435,10 +1521,15 @@ $('#cHoy').onclick = () => { cW = iso(monday(new Date())); pintarContenidos(); }
 $('#cFil').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { cFiltro = b.dataset.cf; pintarContenidos(); } });
 $('#cStrip').addEventListener('click', e => { const b = e.target.closest('[data-cw]'); if (b) { cW = b.dataset.cw; pintarContenidos(); } });
 $('#contenidos').addEventListener('click', e => {
+  if (e.target.closest('[data-cst],[data-ced],[data-cadd],[data-ast],[data-aed],[data-aadd]') && !esMig()) { toast('Solo el perfil MIGNITE puede agregar contenidos y cambiar estados.'); return; }
+  const as = e.target.closest('[data-ast]'); if (as) { avanzarAgenda(as.dataset.ast); return; }
+  const ae = e.target.closest('[data-aed]'); if (ae) { abrirAgenda(ae.dataset.aed); return; }
+  const aa = e.target.closest('[data-aadd]'); if (aa) { abrirAgenda(null, +aa.dataset.aadd); return; }
   const s = e.target.closest('[data-cst]'); if (s) { avanzarPieza(s.dataset.cst, s.dataset.k); return; }
   const ed = e.target.closest('[data-ced]'); if (ed) { abrirPieza(ed.dataset.ced, ed.dataset.k); return; }
   const ad = e.target.closest('[data-cadd]'); if (ad) { abrirPieza(ad.dataset.cadd, null, +ad.dataset.di); return; }
   const o = e.target.closest('[data-copen]'); if (o) { const c = CAMPS.find(x => x.id === o.dataset.copen); abrirDrawer(o.dataset.copen, c && conContenido(c) ? 'cont' : 'camp'); return; }
+  if (e.target.closest('[data-acopy]')) { copiar(textoAgenda(cW)); return; }
   const cp = e.target.closest('[data-ccopy]'); if (cp) { const c = CAMPS.find(x => x.id === cp.dataset.ccopy); if (c) copiar(textoPlan(c)); return; }
   const rq = e.target.closest('[data-creq]'); if (rq) { const w = rq.dataset.creq, d = parse(w); rY = d.getFullYear(); rM = d.getMonth(); if (!SEL.includes(w)) toggleWeek(w); pintarPick(); $('#solicitar').scrollIntoView({ behavior: 'smooth' }); }
 });
@@ -1462,7 +1553,40 @@ function abrirPieza(id, k, di) {
   $('#pzm').classList.add('on'); $('#pzm').setAttribute('aria-hidden', 'false');
   setTimeout(() => $('#pzTitulo').focus(), 60);
 }
-function cerrarPieza() { $('#pzm').classList.remove('on'); $('#pzm').setAttribute('aria-hidden', 'true'); PZ = null; }
+function abrirAgenda(id, di) {
+  const x = id ? CONT.find(c => c.id === id) : null;
+  PZ = { modo: 'agenda', id: id || null };
+  $('#pzm').classList.add('agenda');
+  $('#pzTit').textContent = x ? 'Editar contenido' : 'Agregar contenido';
+  $('#pzSub').textContent = 'Contenidos de la semana del ' + weekLabel(cW);
+  $('#pzDia').innerHTML = DIAS7.map((d, i) => { const f = addDays(parse(cW), i); return `<option value="${i}">${d} · ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}</option>`; }).join('');
+  $('#pzDia').value = x ? x.dia : (di >= 0 ? di : 0);
+  $('#pzFmt').value = x ? x.formato || '' : ''; $('#pzTitulo').value = x ? x.titulo || '' : '';
+  $('#pzHora').value = x ? x.hora || '' : ''; $('#pzPlat').value = x ? x.plataforma || '' : '';
+  $('#pzPuntos').value = x ? (x.detalles || []).join('\n') : ''; $('#pzHooks').value = '';
+  const del = $('#pzDel'); del.dataset.sure = ''; del.classList.toggle('hidden', !x); del.textContent = 'Eliminar';
+  $('#pzm').classList.add('on'); $('#pzm').setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('#pzTitulo').focus(), 60);
+}
+async function guardarAgenda(x, msg) {
+  try {
+    const r = await api('POST', { accion: 'contenido_guardar', contenido: x, quien: USER });
+    if (!r || !r.ok) throw r;
+    const i = CONT.findIndex(c => c.id === r.contenido.id); if (i > -1) CONT[i] = r.contenido; else CONT.push(r.contenido);
+    if (msg) toast(msg); return true;
+  } catch (e) { toast(e && e.error === 'permiso' ? 'Solo el perfil MIGNITE puede hacer cambios aquí.' : 'No se pudo guardar el contenido.'); return false; }
+  finally { pintarContenidos(); }
+}
+async function avanzarAgenda(id) {
+  DIA_OK_INIT = true;
+  const x = CONT.find(c => c.id === id); if (!x) return;
+  const prev = x.estado || 'Pendiente', next = PIEZA[(PIEZA.findIndex(p => p.k === prev) + 1) % PIEZA.length].k;
+  x.estado = next; pintarContenidos();
+  const ok = await guardarAgenda(Object.assign({}, x), DIAS7[x.dia] + ' · ' + next);
+  if (!ok) { x.estado = prev; pintarContenidos(); }
+}
+function cerrarPieza() {
+  $('#pzm').classList.remove('agenda'); $('#pzm').classList.remove('on'); $('#pzm').setAttribute('aria-hidden', 'true'); PZ = null; }
 async function cambiarPiezas(id, fn, msg) {
   DIA_OK_INIT = true;
   const src = CAMPS.find(x => x.id === id); if (!src) return false;
@@ -1481,6 +1605,14 @@ async function cambiarPiezas(id, fn, msg) {
 }
 $('#pzForm').onsubmit = async e => {
   e.preventDefault(); if (!PZ) return;
+  if (PZ.modo === 'agenda') {
+    const titulo = $('#pzTitulo').value.trim(); if (!titulo) { toast('Ponle un título al contenido.'); return; }
+    const prev = PZ.id ? CONT.find(c => c.id === PZ.id) : null;
+    const x = Object.assign({ estado: 'Pendiente', semana: cW }, prev || {}, { dia: +$('#pzDia').value, titulo, formato: $('#pzFmt').value.trim(), hora: $('#pzHora').value, plataforma: $('#pzPlat').value, detalles: lineas($('#pzPuntos').value) });
+    const b = $('#pzSave'); b.disabled = true; b.textContent = 'Guardando…'; DIA_OK_INIT = true;
+    const ok = await guardarAgenda(x, prev ? 'Contenido actualizado' : 'Contenido agregado');
+    b.disabled = false; b.textContent = 'Guardar'; if (ok) cerrarPieza(); return;
+  }
   const v = { di: +$('#pzDia').value, fmt: $('#pzFmt').value.trim(), titulo: $('#pzTitulo').value.trim(), puntos: lineas($('#pzPuntos').value), hooks: lineas($('#pzHooks').value) };
   if (!v.titulo) { toast('Ponle un título al contenido.'); return; }
   const { id, k } = PZ, b = $('#pzSave'); b.disabled = true; b.textContent = 'Guardando…';
@@ -1493,7 +1625,14 @@ $('#pzForm').onsubmit = async e => {
   if (ok) cerrarPieza();
 };
 $('#pzDel').onclick = async () => {
-  const b = $('#pzDel'); if (!PZ || !PZ.k) return;
+  const b = $('#pzDel');
+  if (PZ && PZ.modo === 'agenda' && PZ.id) {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; return; }
+    try { const r = await api('POST', { accion: 'contenido_eliminar', id: PZ.id, quien: USER }); if (!r || !r.ok) throw 0;
+      CONT = CONT.filter(c => c.id !== PZ.id); toast('Contenido eliminado'); cerrarPieza(); } catch (e) { toast('No se pudo eliminar.'); }
+    pintarContenidos(); return;
+  }
+  if (!PZ || !PZ.k) return;
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; return; }
   const { id, k } = PZ, ex = k[0] === 'x';
   const ok = await cambiarPiezas(id, c => {
