@@ -631,7 +631,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);padding:60px 0 40px;pos
     <div class="sh">
       <span class="num">02</span>
       <h2>Calendario de <em>contenidos</em></h2>
-      <p>La semana desglosada de lunes a domingo, con los contenidos de cada día y los de las campañas aprobadas. Desde el perfil MIGNITE se agregan contenidos y se cambian los estados.</p>
+      <p>La semana desglosada de lunes a viernes, con los contenidos de cada día y los de las campañas aprobadas. Desde el perfil MIGNITE se agregan contenidos y se cambian los estados.</p>
     </div>
     <div class="calbar">
       <div class="monthnav">
@@ -797,7 +797,7 @@ async function copiar(t) {
 let USER = store.get('sc_user', '');
 let CONT = [];
 const esMig = () => USER === 'MIGNITE';
-const DIAS7 = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+const DIAS7 = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE'];
 let CODE = (() => { try { return sessionStorage.getItem('sc_code') || ''; } catch (e) { return ''; } })();
 let CAMPS = [];
 const DEMO = !API_URL;
@@ -1436,7 +1436,7 @@ $('#dBody').addEventListener('click', e => {
 /* ================= SECCIÓN CALENDARIO DE CONTENIDOS ================= */
 let cW = iso(monday(new Date())), cFiltro = 'Todas';
 const DIA_OK = new Map(); let DIA_OK_INIT = false;
-const textoAgenda = w => `*CONTENIDOS DE LA SEMANA · SIMOCELL*\nSemana del ${weekLabel(w)}\n\n` + [0, 1, 2, 3, 4, 5, 6].map(di => { const l = CONT.filter(x => x.semana === w && +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99')); if (!l.length) return ''; const f = addDays(parse(w), di); return `*${DIAS7[di]} ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}*\n` + l.map(x => `• ${x.hora ? x.hora + ' · ' : ''}${x.formato ? x.formato + ': ' : ''}${x.titulo}${x.plataforma ? ' (' + x.plataforma + ')' : ''} — ${x.estado || 'Pendiente'}` + (x.detalles || []).map(d => '\n   – ' + d).join('')).join('\n'); }).filter(Boolean).join('\n\n');
+const textoAgenda = w => `*CONTENIDOS DE LA SEMANA · SIMOCELL*\nSemana del ${weekLabel(w)}\n\n` + [0, 1, 2, 3, 4].map(di => { const l = CONT.filter(x => x.semana === w && +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99')); if (!l.length) return ''; const f = addDays(parse(w), di); return `*${DIAS7[di]} ${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}*\n` + l.map(x => `• ${x.hora ? x.hora + ' · ' : ''}${x.formato ? x.formato + ': ' : ''}${x.titulo}${x.plataforma ? ' (' + x.plataforma + ')' : ''} — ${x.estado || 'Pendiente'}` + (x.detalles || []).map(d => '\n   – ' + d).join('')).join('\n'); }).filter(Boolean).join('\n\n');
 const textoPlan = c => `*CALENDARIO DE CONTENIDOS · SIMOCELL*\nSemana del ${weekLabel(c.semana)}\n\n` + piezas(c).map(d => `*${d.dia} ${d.fecha} · ${d.etapa.toUpperCase()}*\n${d.fmt ? d.fmt + ': ' : ''}${d.titulo}\n` + d.puntos.map(x => '• ' + x).join('\n') + (d.hooks[0] ? '\nHook: “' + d.hooks[0] + '”' : '') + (d.ads ? '\n📣 ' + d.ads : '') + '\nEstado: ' + estPz(c, d.k)).join('\n\n');
 function badgeDia(pend, done, late, nuevo) {
   return done ? `<span class="dbadge ok"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Completado</span>${nuevo ? '<span class="burst">' + Array.from({ length: 10 }, (_, j) => `<i style="--a:${j * 36}deg;--d:${34 + (j % 3) * 10}px"></i>`).join('') + '</span>' : ''}`
@@ -1447,9 +1447,9 @@ function estadoDia(key, pend, done) {
   if (done && !DIA_OK.has(key)) DIA_OK.set(key, DIA_OK_INIT ? Date.now() : 0); if (!done) DIA_OK.delete(key);
   return done && Date.now() - DIA_OK.get(key) < 1800;
 }
-const agendaDe = w => CONT.filter(x => x.semana === w);
+const agendaDe = w => CONT.filter(x => x.semana === w && +x.dia < 5);
 function pintarContenidos() {
-  const nowW = iso(monday(new Date())), d0 = parse(cW), d6 = addDays(d0, 6), mig = esMig();
+  const nowW = iso(monday(new Date())), d0 = parse(cW), d6 = addDays(d0, 4), mig = esMig();
   $('#cWeek').textContent = d0.getDate() + (d0.getMonth() !== d6.getMonth() ? ' ' + MESES[d0.getMonth()].slice(0, 3) : '') + '–' + d6.getDate() + ' ' + MESES[d6.getMonth()].slice(0, 3) + ' ' + d6.getFullYear();
   const aprob = w => CAMPS.filter(c => c.semana === w && conContenido(c));
   const camps = aprob(cW), ag = agendaDe(cW);
@@ -1458,14 +1458,14 @@ function pintarContenidos() {
   const wk = weeksOfMonth(addDays(d0, 4).getFullYear(), addDays(d0, 4).getMonth());
   $('#cStrip').innerHTML = wk.map((w, i) => { const l = aprob(w), a = agendaDe(w), tot = a.length + l.reduce((n, c) => n + totalPz(c), 0), pub = a.filter(x => x.estado === 'Publicado').length + l.reduce((n, c) => n + publicados(c), 0);
     return `<button class="${w === cW ? 'on' : ''}" data-cw="${w}"><div class="a">SEMANA ${i + 1}${w === nowW ? ' · ACTUAL' : ''}</div><div class="b">${weekLabel(w)}</div><div class="p"><i style="width:${tot ? pub / tot * 100 : 0}%"></i></div><div class="c">${tot ? pub + ' de ' + tot + ' publicados' : 'Sin contenidos'}</div></button>`; }).join('');
-  const hoy = cW === nowW ? (new Date().getDay() + 6) % 7 : -1;
+  const hoy = cW === nowW ? (new Date().getDay() + 6) % 7 : -1; // 5 y 6 = fin de semana, sin columna
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
 
   /* ---- Agenda de la semana (contenidos de MIGNITE, independientes de las campañas) ---- */
   const agPub = ag.filter(x => x.estado === 'Publicado').length;
   const agenda = `<div class="agenda">
-    <div class="agh"><div><h4>Contenidos de la semana</h4><div class="sub">${ag.length ? agPub + ' de ' + ag.length + ' publicados · ' : ''}Lunes a domingo · independiente de las campañas</div></div>
-      <div class="acts">${ag.length ? '<button class="btn ghost sm" data-acopy="1">Copiar semana</button>' : ''}${mig ? '<button class="btn blue sm" data-aadd="' + Math.max(hoy, 0) + '">+ Agregar contenido</button>' : '<span class="ro-note">🔒 Solo MIGNITE agrega contenidos y cambia estados</span>'}</div></div>
+    <div class="agh"><div><h4>Contenidos de la semana</h4><div class="sub">${ag.length ? agPub + ' de ' + ag.length + ' publicados · ' : ''}Lunes a viernes · independiente de las campañas</div></div>
+      <div class="acts">${ag.length ? '<button class="btn ghost sm" data-acopy="1">Copiar semana</button>' : ''}${mig ? '<button class="btn blue sm" data-aadd="' + Math.min(Math.max(hoy, 0), 4) + '">+ Agregar contenido</button>' : '<span class="ro-note">🔒 Solo MIGNITE agrega contenidos y cambia estados</span>'}</div></div>
     ${DIAS7.map((dn, di) => { const f = addDays(d0, di), list = ag.filter(x => +x.dia === di).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
       const pend = list.filter(x => (x.estado || 'Pendiente') !== 'Publicado').length, done = list.length && !pend, late = pend && f < t0;
       const nuevo = estadoDia('AG|' + cW + '|' + di, pend, done);
